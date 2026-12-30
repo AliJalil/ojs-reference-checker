@@ -1,62 +1,76 @@
 # OJS 3.5 Reference, Cross-Reference & Integrity Checker (`referenceChecker` v1.2.0)
 
-إضافة عامة (**Generic Plugin**) لنظام **Open Journal Systems (OJS) 3.5** مجانية بالكامل (بدون أي مفاتيح ذكاء اصطناعي مدفوعة)، تساعد المحررين قبل تحويل البحث إلى التحكيم على:
+A free, open-source **Generic Plugin** for **Open Journal Systems (OJS) 3.5** (requiring **zero paid AI API keys**) that helps editors audit manuscripts before sending them to peer review:
 
-1. **استخراج النصوص والحواشي والبيانات المدمجة** من ملفات **Word (`.docx`, `.doc`, `.rtf`)**، **PDF (`.pdf`)** مع دعم اختياري لـ **OCR (`Tesseract ara+eng`)** للملفات المصورة و**GROBID** الاختياري، وملفات **LaTeX (`.tex`)** و**BibTeX (`.bib`)**، بالإضافة إلى استثمار بيانات **Zotero / Mendeley / Word `sources.xml`** وبناء قائمة مراجع تلقائياً من الحواشي عند غياب قسم المراجع.
-2. **التحقق من صدق وحقيقة المصادر** عبر **10 قواعد بيانات أكاديمية مجانية + فحص روابط المجلات**:
-   - **Crossref & DOI.org Handle API** (مع كشف الروابط المزيفة/المنتحلة والأبحاث المسحوبة وتنويهات التصحيح `Correction/Erratum`).
-   - **OpenAlex**
-   - **DataCite** (البيانات البحثية والأطاريح وZenodo/Figshare).
-   - **Europe PMC / PubMed** (العلوم الطبية والحيوية وحالات السحب).
-   - **DOAJ** (مجلات الوصول المفتوح بما فيها المجلات العربية والإقليمية).
-   - **Open Library** & **Google Books** (الكتب وISBN).
-   - **DBLP & arXiv** (علوم الحاسوب، الذكاء الاصطناعي، الرياضيات، الفيزياء).
-   - **OpenAIRE** (المستودعات الجامعية والرسائل المفتوحة).
-   - **Semantic Scholar**
-   - **فحص الروابط الخارجية المعطلة (`Link Rot`) وميتاداتا صفحات مجلات OJS / Highwire** (`citation_title`, `citation_doi`).
-3. **التأكد من استخدام كل مصدر داخل متن البحث أو الحواشي** (`[1]`, `[1-4]`, `[١-٣]`, `(Author, Year)`, `المصدر نفسه / Ibid.` وحواشي Word)، مع كشف **الاقتباسات اليتيمة** و**المراجع المكررة**.
-4. **فحص الإشارة في متن النص إلى عناصر البحث العلمي (قابل للاختيار)**: الجداول، الأشكال والمخططات، الصور واللوحات والخرائط، المعادلات، الملاحق (بما فيها ما بعد المراجع)، والخوارزميات/الأطر، مع رصد العناصر غير المشار إليها، الإشارات المفقودة، الإشارات المكانية غير المرقمة (`الجدول أدناه` / `figure below`)، فجوات وتكرار الترقيم، وجداول/صور Word بدون عناوين.
-5. **مؤشرات النزاهة التحريرية وحداثة المصادر**: حداثة آخر 5 و10 سنوات والوسيط الزمني، نسبة الاستشهاد الذاتي لمؤلفي البحث، تكديس المؤلفين والمجلات (`Citation Stacking`)، اتساق نمط التوثيق، وصحة الروابط الخارجية ومفهرسات DOAJ.
-6. **المعالجة الخلفية الاختيارية عبر طابور مهام OJS 3.5 (`Queuable Jobs`)** مع خيار التشغيل المباشر (`Run Directly Now`) وتصدير **HTML/PDF** و**CSV** وملاحظات المؤلف ومزامنة `citationsRaw`.
+1. **Multi-Format Extraction & Embedded Metadata**:
+   - Extracts full body text, `footnotes`/`endnotes`, auto-numbered lists, superscript citations, and bibliographies from **Word (`.docx`, `.doc`, `.rtf`)**, **PDF (`.pdf`)**, **LaTeX (`.tex`)**, and **BibTeX (`.bib`)** manuscripts in **Arabic and English**.
+   - Supports optional **Tesseract OCR (`ara+eng`)** for scanned image-only PDFs and optional **GROBID** server integration for complex PDF reference parsing.
+   - Harvests embedded **Zotero**, **Mendeley**, and **Word `sources.xml`** metadata to enrich missing DOIs/years/authors, and synthesizes bibliography entries from scholarly footnotes when no explicit References section exists.
 
-## التثبيت على OJS 3.5.0.7 (Linux / Apache / PHP 8.4 / MariaDB 10.11)
+2. **Reference Authenticity Verification Across 10 Free Academic Databases + Link-Rot Check**:
+   - **Crossref & DOI.org Handle API**: Direct DOI lookup, fake/404 DOI detection, hijacked DOI metadata-mismatch detection, retraction alerts, and official `Correction` / `Erratum` notices.
+   - **OpenAlex**: Open scholarly graph lookup and metadata matching.
+   - **DataCite**: Datasets, theses, and repository DOIs (Zenodo, Figshare, etc.).
+   - **Europe PMC / PubMed**: Biomedical literature and `Retracted Publication` detection.
+   - **DOAJ**: Open-access journals, including Arabic and regional publications.
+   - **Open Library & Google Books**: Book and ISBN verification.
+   - **DBLP & arXiv**: Computer science, AI, mathematics, and physics preprints and conference papers.
+   - **OpenAIRE**: Institutional repositories and open theses.
+   - **Semantic Scholar**: Additional scholarly paper coverage.
+   - **External URL Link-Rot & OJS/Highwire Meta Verification**: Detects broken external links (`404`/`410`/unreachable) and extracts `<meta name="citation_title">` / `citation_doi` from OJS journal landing pages.
 
-### الطريقة الأولى: الرفع المباشر من لوحة التحكم (موصى بها)
-1. من داخل OJS اذهب إلى: **Settings > Website > Plugins > Installed Plugins > Upload A New Plugin**.
-2. ارفع الملف الجاهز: `dist/referenceChecker.tar.gz`.
-3. فعّل الإضافة من قائمة **Generic Plugins** باسم **فاحص المصادر والمراجع الأكاديمية / Reference & Citation Checker**.
+3. **In-Text Citation Cross-Check**:
+   - Verifies that every bibliography entry is cited in the manuscript body or footnotes (supporting `[1]`, `[1-4]`, `[١-٣]`, `(Author, Year)`, `(المؤلف، السنة)`, superscripts, and `Ibid.` / `المصدر نفسه`), while flagging **uncited references**, **duplicate references**, and **orphan in-text citations**.
 
-### الطريقة الثانية: التثبيت اليدوي عبر FTP / SSH
-1. انسخ المجلد `referenceChecker/` إلى المسار:
+4. **Selectable In-Text Scientific Element Cross-Reference Auditor**:
+   - Editors can select any combination of **Tables**, **Figures & Charts**, **Images, Plates & Maps**, **Equations**, **Appendices** (including post-bibliography sections), and **Algorithms/Boxes**.
+   - Detects **uncited elements**, **mentions of missing elements**, **vague unnumbered positional references** (`table below` / `الجدول أدناه`), **numbering gaps**, **duplicate element numbers**, **out-of-sequence mentions**, and **uncaptioned Word tables/drawings**.
+
+5. **Editorial Integrity & Reference Forensics**:
+   - Computes **5-year and 10-year recency**, **median publication year**, **submission author self-citation rate**, **single-author and single-venue citation stacking**, **citation style consistency** (numeric vs. author-year mixing), and **external URL / DOAJ / correction statistics**.
+
+6. **Interactive OJS 3.5 Workflow UI, Background Jobs & Exports**:
+   - Native RTL/LTR slide-over report modal inside the OJS 3.5 submission workflow with filtering, integrity score, author review notes copy, **Sync to OJS Citations** (`citationsRaw`), **CSV** (UTF-8 BOM), and **Printable HTML / PDF** export.
+   - Optional **OJS 3.5 Queued Jobs** background execution (`RunReferenceAuditJob`) with a live **Run Directly Now** fallback and scheduled cleanup task (`ReferenceCheckerCleanupTask`).
+
+## Installation on OJS 3.5 (Linux / Apache / PHP 8.2–8.4 / MariaDB)
+
+### Option 1: Upload / Upgrade via OJS Dashboard (Recommended)
+1. In OJS, navigate to **Settings > Website > Plugins > Installed Plugins**.
+2. Click **Upload A New Plugin** (for a fresh install) or **Upgrade** next to the existing plugin, and upload `dist/referenceChecker.tar.gz`.
+3. Enable **Reference & Citation Checker** under **Generic Plugins**.
+
+### Option 2: Manual Installation via FTP / SSH
+1. Copy the `referenceChecker/` directory to:
    ```text
    {OJS_ROOT}/plugins/generic/referenceChecker/
    ```
-2. فعّل الإضافة من لوحة التحكم. (تُنشئ الإضافة جداولها `reference_checker_reports` و `reference_checker_cache` تلقائياً عند أول تشغيل أو عبر الترحيل `ReferenceCheckerMigration`).
+2. Enable the plugin from the OJS dashboard. The plugin creates `reference_checker_reports` and `reference_checker_cache` automatically via `ReferenceCheckerMigration`.
 
-### توصية مهمة لملفات PDF العربية على خادم Linux
-تحتوي الإضافة على محلل PHP مدمج لملفات PDF (`FlateDecode` + `ToUnicode CMap` + إصلاح النص العربي المعكوس)، ولكن للحصول على أعلى دقة مع ملفات PDF العربية متعددة الأعمدة يُنصح بتثبيت حزمة `poppler-utils` على خادم Linux:
+### Optional Linux Server Packages for PDF & Scanned OCR
+The plugin includes a built-in pure-PHP PDF parser (`FlateDecode` + `ToUnicode CMap` + reversed Arabic text repair). For highest accuracy on complex multi-column or scanned Arabic/English PDFs, install `poppler-utils` and `tesseract-ocr`:
 ```bash
-sudo apt install poppler-utils
+sudo apt update && sudo apt install -y poppler-utils tesseract-ocr tesseract-ocr-ara tesseract-ocr-eng
 ```
-وستكتشفها الإضافة وتستخدم `pdftotext` تلقائياً!
 
-## الإعدادات
-من زر **Settings** بجانب الإضافة داخل OJS يمكنك ضبط:
-- البريد الإلكتروني للتواصل (`Polite Pool`) لتحسين سرعة استجابة Crossref وOpenAlex.
-- عتبة التطابق للمصدر الموثوق (`78%` افتراضياً) والتطابق الجزئي (`52%` افتراضياً).
-- تفعيل أو تعطيل كل قاعدة بيانات أكاديمية على حدة.
+## Settings
+From **Settings** next to the plugin in OJS, you can configure:
+- **Polite Pool Contact Email** for faster Crossref and OpenAlex responses.
+- **Verified / Partial Match Thresholds** (`78%` / `52%` by default).
+- Individual toggles for all **10 academic databases** and **External URL / OJS Meta checking**.
+- Default **In-Text Cross-Reference Element** categories (Tables, Figures, Images, Equations, Appendices, Algorithms).
+- **Tesseract OCR**, optional **GROBID server URL**, **Background Queued Jobs**, and **Recency / Self-Citation alert thresholds**.
 
-## التجربة المحلية والاختبارات على XAMPP
-- **تشغيل الاختبارات الآلية وفحص الصياغة:**
+## Local Testing & Packaging (XAMPP / CLI)
+- **Run syntax checks and automated test suite:**
   ```bash
   php tests/run_tests.php
   ```
-- **إعادة بناء حزمة OJS (`.tar.gz`):**
+- **Rebuild the OJS `.tar.gz` package:**
   ```bash
   php tools/build_package.php
   ```
-- **واجهة التجربة المحلية لرفع أي بحث حقيقي واختباره فوراً:**
-  افتح في المتصفح (بعد تشغيل Apache في XAMPP):
+- **Local test bench UI (with Apache running in XAMPP):**
   ```text
   http://localhost/ojs-plugin/demo/
   ```
