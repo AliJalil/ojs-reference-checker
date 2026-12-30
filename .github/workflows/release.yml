@@ -1,0 +1,46 @@
+name: Build & Release OJS Plugin
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: curl, dom, intl, mbstring, xml, zip, zlib
+
+      - name: Run automated test suite
+        run: php tests/run_tests.php
+
+      - name: Build OJS plugin package
+        run: php tools/build_package.php
+
+      - name: Compute package MD5 checksum
+        id: hash
+        run: |
+          MD5=$(md5sum dist/referenceChecker.tar.gz | awk '{print $1}')
+          echo "md5=$MD5" >> "$GITHUB_OUTPUT"
+          echo "Package MD5: $MD5"
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/referenceChecker.tar.gz
+          body: |
+            OJS 3.5 Reference, Cross-Reference & Integrity Checker (`referenceChecker`).
+
+            **Package MD5 (for PKP Plugin Gallery `plugins.xml`):** `${{ steps.hash.outputs.md5 }}`
