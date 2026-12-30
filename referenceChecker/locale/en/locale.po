@@ -1,0 +1,148 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: referenceChecker 1.0.0.0\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: en\n"
+
+msgid "plugins.generic.referenceChecker.displayName"
+msgstr "Reference & Citation Checker"
+
+msgid "plugins.generic.referenceChecker.description"
+msgstr "Extracts references from Word and PDF manuscripts (Arabic & English), verifies their authenticity against Crossref, OpenAlex, Semantic Scholar, and Google Books, and checks that every reference is cited in the text or footnotes before sending to review."
+
+msgid "plugins.generic.referenceChecker.settings.title"
+msgstr "Reference Checker Settings"
+
+msgid "plugins.generic.referenceChecker.settings.description"
+msgstr "Configure free open academic databases and verification thresholds. No paid AI API keys are required."
+
+msgid "plugins.generic.referenceChecker.settings.contactEmail"
+msgstr "Polite Pool Contact Email"
+
+msgid "plugins.generic.referenceChecker.settings.contactEmailDescription"
+msgstr "Sent in the User-Agent header to Crossref and OpenAlex for faster, more reliable API access."
+
+msgid "plugins.generic.referenceChecker.settings.verifiedThreshold"
+msgstr "Verified Match Threshold (%)"
+
+msgid "plugins.generic.referenceChecker.settings.partialThreshold"
+msgstr "Partial Match Threshold (%)"
+
+msgid "plugins.generic.referenceChecker.settings.databases"
+msgstr "Enabled Free Academic Databases"
+
+msgid "plugins.generic.referenceChecker.settings.enableCrossref"
+msgstr "Crossref & DOI.org (Journals, articles, DOIs)"
+
+msgid "plugins.generic.referenceChecker.settings.enableOpenAlex"
+msgstr "OpenAlex (Open scholarly graph)"
+
+msgid "plugins.generic.referenceChecker.settings.enableSemanticScholar"
+msgstr "Semantic Scholar (Research papers)"
+
+msgid "plugins.generic.referenceChecker.settings.enableGoogleBooks"
+msgstr "Google Books (Arabic & English books)"
+
+msgid "plugins.generic.referenceChecker.workflow.button"
+msgstr "Verify References"
+
+msgid "plugins.generic.referenceChecker.workflow.rerun"
+msgstr "Re-scan"
+
+msgid "plugins.generic.referenceChecker.workflow.bannerHint"
+msgstr "Before sending this submission to review, inspect the reference authenticity and in-text citation report."
+
+msgid "plugins.generic.referenceChecker.status.verified"
+msgstr "Verified"
+
+msgid "plugins.generic.referenceChecker.status.partial_match"
+msgstr "Partial Match"
+
+msgid "plugins.generic.referenceChecker.status.suspicious"
+msgstr "Suspicious"
+
+msgid "plugins.generic.referenceChecker.status.unverified"
+msgstr "Not Found"
+
+msgid "plugins.generic.referenceChecker.status.retracted_work"
+msgstr "Retracted Publication"
+
+msgid "plugins.generic.referenceChecker.export.csv"
+msgstr "Export CSV"
+
+msgid "plugins.generic.referenceChecker.export.copyNotes"
+msgstr "Copy Author Notes"
+
+msgid "plugins.generic.referenceChecker.doi.suggested"
+msgstr "Suggested DOI"
+
+msgid "plugins.generic.referenceChecker.doi.copyEnriched"
+msgstr "Copy Refs with DOI"
+
+msgid "plugins.generic.referenceChecker.doi.syncCitations"
+msgstr "Sync to OJS Citations"
+
+msgid "plugins.generic.referenceChecker.settings.crossRefTitle"
+msgstr "In-Text Cross-Reference Element Checks (Default)"
+
+msgid "plugins.generic.referenceChecker.settings.checkTables"
+msgstr "Tables"
+
+msgid "plugins.generic.referenceChecker.settings.checkFigures"
+msgstr "Figures, Charts & Diagrams"
+
+msgid "plugins.generic.referenceChecker.settings.checkImages"
+msgstr "Images, Plates & Maps"
+
+msgid "plugins.generic.referenceChecker.settings.checkEquations"
+msgstr "Equations & Formulas"
+
+msgid "plugins.generic.referenceChecker.settings.checkAppendices"
+msgstr "Appendices & Supplements"
+
+msgid "plugins.generic.referenceChecker.settings.checkAlgorithms"
+msgstr "Algorithms, Listings & Boxes"
+
+msgid "plugins.generic.referenceChecker.settings.enableDataCite"
+msgstr "DataCite (Datasets, theses, Zenodo/Figshare DOIs)"
+
+msgid "plugins.generic.referenceChecker.settings.enableEuropePmc"
+msgstr "Europe PMC & PubMed (Biomedical papers & retractions)"
+
+msgid "plugins.generic.referenceChecker.settings.enableDoaj"
+msgstr "DOAJ (Open-access & regional/Arabic journals)"
+
+msgid "plugins.generic.referenceChecker.settings.enableOpenLibrary"
+msgstr "Open Library (Books & ISBN lookup)"
+
+msgid "plugins.generic.referenceChecker.settings.enableDblpArxiv"
+msgstr "DBLP & arXiv (CS, AI, physics, math & preprints)"
+
+msgid "plugins.generic.referenceChecker.settings.enableOpenAire"
+msgstr "OpenAIRE (Institutional repositories & open theses)"
+
+msgid "plugins.generic.referenceChecker.settings.enableUrlCheck"
+msgstr "Check external URL link rot & OJS/Highwire HTML meta tags"
+
+msgid "plugins.generic.referenceChecker.settings.advancedTitle"
+msgstr "Advanced Extraction, Background Jobs & Integrity Thresholds"
+
+msgid "plugins.generic.referenceChecker.settings.enableOcr"
+msgstr "Enable automatic Tesseract OCR fallback for scanned PDFs (when installed)"
+
+msgid "plugins.generic.referenceChecker.settings.enableAsyncJobs"
+msgstr "Run audits asynchronously via OJS Queued Jobs"
+
+msgid "plugins.generic.referenceChecker.settings.grobidUrl"
+msgstr "GROBID Server URL (Optional)"
+
+msgid "plugins.generic.referenceChecker.settings.grobidUrlDescription"
+msgstr "Leave empty to disable, or enter your self-hosted GROBID endpoint (e.g., http://localhost:8070)."
+
+msgid "plugins.generic.referenceChecker.settings.minRecentReferencesPct"
+msgstr "Minimum Recent References Threshold (Last 5 Years %)"
+
+msgid "plugins.generic.referenceChecker.settings.maxSelfCitationPct"
+msgstr "Maximum Author Self-Citation Threshold (%)"

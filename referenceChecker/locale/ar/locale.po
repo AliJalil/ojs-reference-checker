@@ -1,0 +1,148 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: referenceChecker 1.0.0.0\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: ar\n"
+
+msgid "plugins.generic.referenceChecker.displayName"
+msgstr "فاحص المصادر والمراجع الأكاديمية"
+
+msgid "plugins.generic.referenceChecker.description"
+msgstr "يستخرج المصادر والمراجع من ملفات Word وPDF (بالعربية والإنجليزية)، ويتحقق من صحتها ودقتها عبر Crossref وOpenAlex وSemantic Scholar وGoogle Books، كما يتأكد من الإشارة إلى جميع المصادر داخل متن البحث والحواشي قبل التحويل للتحكيم."
+
+msgid "plugins.generic.referenceChecker.settings.title"
+msgstr "إعدادات فاحص المصادر والمراجع"
+
+msgid "plugins.generic.referenceChecker.settings.description"
+msgstr "اضبط قواعد البيانات الأكاديمية المجانية ومعايير التحقق. لا يتطلب هذا الملحق أي مفاتيح ذكاء اصطناعي مدفوعة."
+
+msgid "plugins.generic.referenceChecker.settings.contactEmail"
+msgstr "البريد الإلكتروني للتواصل (Polite Pool)"
+
+msgid "plugins.generic.referenceChecker.settings.contactEmailDescription"
+msgstr "يُرسل في ترويسة User-Agent إلى Crossref وOpenAlex للحصول على استجابة أسرع وأكثر استقراراً."
+
+msgid "plugins.generic.referenceChecker.settings.verifiedThreshold"
+msgstr "نسبة التطابق للمصدر الموثوق (%)"
+
+msgid "plugins.generic.referenceChecker.settings.partialThreshold"
+msgstr "نسبة التطابق الجزئي (%)"
+
+msgid "plugins.generic.referenceChecker.settings.databases"
+msgstr "قواعد البيانات الأكاديمية المجانية المفعلة"
+
+msgid "plugins.generic.referenceChecker.settings.enableCrossref"
+msgstr "Crossref & DOI.org (الأبحاث والمقالات وDOIs)"
+
+msgid "plugins.generic.referenceChecker.settings.enableOpenAlex"
+msgstr "OpenAlex (الفهرس الأكاديمي المفتوح)"
+
+msgid "plugins.generic.referenceChecker.settings.enableSemanticScholar"
+msgstr "Semantic Scholar (الأوراق العلمية)"
+
+msgid "plugins.generic.referenceChecker.settings.enableGoogleBooks"
+msgstr "Google Books (الكتب العربية والأجنبية)"
+
+msgid "plugins.generic.referenceChecker.workflow.button"
+msgstr "فحص المصادر والمراجع"
+
+msgid "plugins.generic.referenceChecker.workflow.rerun"
+msgstr "إعادة الفحص"
+
+msgid "plugins.generic.referenceChecker.workflow.bannerHint"
+msgstr "قبل تحويل البحث إلى التحكيم، راجع تقرير صحة المصادر واستخدامها داخل المتن."
+
+msgid "plugins.generic.referenceChecker.status.verified"
+msgstr "موثوق"
+
+msgid "plugins.generic.referenceChecker.status.partial_match"
+msgstr "تطابق جزئي"
+
+msgid "plugins.generic.referenceChecker.status.suspicious"
+msgstr "مشكوك فيه"
+
+msgid "plugins.generic.referenceChecker.status.unverified"
+msgstr "لم يُعثر عليه"
+
+msgid "plugins.generic.referenceChecker.status.retracted_work"
+msgstr "بحث مسحوب رسمياً"
+
+msgid "plugins.generic.referenceChecker.export.csv"
+msgstr "تصدير CSV"
+
+msgid "plugins.generic.referenceChecker.export.copyNotes"
+msgstr "نسخ ملاحظات للمؤلف"
+
+msgid "plugins.generic.referenceChecker.doi.suggested"
+msgstr "DOI مقترح"
+
+msgid "plugins.generic.referenceChecker.doi.copyEnriched"
+msgstr "نسخ المراجع مع DOI"
+
+msgid "plugins.generic.referenceChecker.doi.syncCitations"
+msgstr "مزامنة المراجع مع OJS"
+
+msgid "plugins.generic.referenceChecker.settings.crossRefTitle"
+msgstr "فحص الإشارة في متن النص إلى عناصر البحث العلمي (الافتراضي)"
+
+msgid "plugins.generic.referenceChecker.settings.checkTables"
+msgstr "الجداول (Tables)"
+
+msgid "plugins.generic.referenceChecker.settings.checkFigures"
+msgstr "الأشكال والرسوم البيانية والمخططات (Figures / Charts)"
+
+msgid "plugins.generic.referenceChecker.settings.checkImages"
+msgstr "الصور واللوحات والخرائط (Images / Plates / Maps)"
+
+msgid "plugins.generic.referenceChecker.settings.checkEquations"
+msgstr "المعادلات والصيغ الرياضية (Equations)"
+
+msgid "plugins.generic.referenceChecker.settings.checkAppendices"
+msgstr "الملاحق (Appendices)"
+
+msgid "plugins.generic.referenceChecker.settings.checkAlgorithms"
+msgstr "الخوارزميات والأطر/المربعات (Algorithms / Boxes)"
+
+msgid "plugins.generic.referenceChecker.settings.enableDataCite"
+msgstr "DataCite (البيانات البحثية والأطاريح وZenodo/Figshare)"
+
+msgid "plugins.generic.referenceChecker.settings.enableEuropePmc"
+msgstr "Europe PMC & PubMed (العلوم الطبية والحيوية وحالات السحب)"
+
+msgid "plugins.generic.referenceChecker.settings.enableDoaj"
+msgstr "DOAJ (دليل مجلات الوصول المفتوح بما فيها العربية)"
+
+msgid "plugins.generic.referenceChecker.settings.enableOpenLibrary"
+msgstr "Open Library (الكتب وISBN)"
+
+msgid "plugins.generic.referenceChecker.settings.enableDblpArxiv"
+msgstr "DBLP & arXiv (علوم الحاسوب والذكاء الاصطناعي والفيزياء والرياضيات)"
+
+msgid "plugins.generic.referenceChecker.settings.enableOpenAire"
+msgstr "OpenAIRE (المستودعات الجامعية والرسائل المفتوحة)"
+
+msgid "plugins.generic.referenceChecker.settings.enableUrlCheck"
+msgstr "فحص الروابط الخارجية المعطلة وبيانات صفحات مجلات OJS"
+
+msgid "plugins.generic.referenceChecker.settings.advancedTitle"
+msgstr "الاستخراج المتقدم، المعالجة الخلفية، ومؤشرات النزاهة"
+
+msgid "plugins.generic.referenceChecker.settings.enableOcr"
+msgstr "تفعيل OCR التلقائي (Tesseract) لملفات PDF المصورة عند توفره على الخادم"
+
+msgid "plugins.generic.referenceChecker.settings.enableAsyncJobs"
+msgstr "تشغيل الفحص في الخلفية عبر طابور مهام OJS (Queuable Jobs)"
+
+msgid "plugins.generic.referenceChecker.settings.grobidUrl"
+msgstr "رابط خادم GROBID (اختياري)"
+
+msgid "plugins.generic.referenceChecker.settings.grobidUrlDescription"
+msgstr "اتركه فارغاً للتعطيل، أو أدخل رابط خدمة GROBID الذاتية مثل http://localhost:8070 لتحسين تحليل ملفات PDF."
+
+msgid "plugins.generic.referenceChecker.settings.minRecentReferencesPct"
+msgstr "الحد الأدنى لنسبة المصادر الحديثة (آخر 5 سنوات %)"
+
+msgid "plugins.generic.referenceChecker.settings.maxSelfCitationPct"
+msgstr "الحد الأقصى لنسبة الاستشهاد الذاتي قبل التنبيه (%)"
