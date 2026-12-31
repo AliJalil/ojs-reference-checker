@@ -31,6 +31,36 @@ class DocumentExtractor
      */
     public function extract(string $filePath, ?string $originalExtension = null, array $options = []): array
     {
+        if (!is_file($filePath)) {
+            return [
+                'paragraphs' => [],
+                'tables' => [],
+                'charts' => [],
+                'media_signatures' => [],
+                'footnotes' => [],
+                'embedded_citations' => [],
+                'structural_counts' => $this->emptyStructuralCounts(),
+                'raw_text' => '',
+                'format' => 'unknown',
+                'warnings' => ['Manuscript file is missing or unreadable.'],
+            ];
+        }
+        $fileSize = @filesize($filePath);
+        if ($fileSize === false || $fileSize > SecurityGuard::MAX_UPLOAD_BYTES) {
+            return [
+                'paragraphs' => [],
+                'tables' => [],
+                'charts' => [],
+                'media_signatures' => [],
+                'footnotes' => [],
+                'embedded_citations' => [],
+                'structural_counts' => $this->emptyStructuralCounts(),
+                'raw_text' => '',
+                'format' => 'oversized',
+                'warnings' => ['Manuscript file exceeds maximum allowed audit size (50 MB).'],
+            ];
+        }
+
         $ext = strtolower(ltrim($originalExtension ?? pathinfo($filePath, PATHINFO_EXTENSION), '.'));
 
         if ($ext === 'docx' || $this->looksLikeDocx($filePath)) {
@@ -64,6 +94,9 @@ class DocumentExtractor
             $text = TextNormalizer::normalizeArabicPresentationForms($text);
             return [
                 'paragraphs' => $this->splitTextIntoParagraphs($text),
+                'tables' => [],
+                'charts' => [],
+                'media_signatures' => [],
                 'footnotes' => [],
                 'embedded_citations' => [],
                 'structural_counts' => $this->emptyStructuralCounts(),
@@ -75,6 +108,9 @@ class DocumentExtractor
 
         return [
             'paragraphs' => [],
+            'tables' => [],
+            'charts' => [],
+            'media_signatures' => [],
             'footnotes' => [],
             'embedded_citations' => [],
             'structural_counts' => $this->emptyStructuralCounts(),
@@ -148,6 +184,9 @@ class DocumentExtractor
     {
         $warnings = [];
         $paragraphs = [];
+        $tables = [];
+        $charts = [];
+        $mediaSignatures = [];
         $footnotes = [];
         $embeddedCitations = [];
         $structuralCounts = $this->emptyStructuralCounts();
@@ -155,6 +194,9 @@ class DocumentExtractor
         if (!class_exists(ZipArchive::class)) {
             return [
                 'paragraphs' => [],
+                'tables' => [],
+                'charts' => [],
+                'media_signatures' => [],
                 'footnotes' => [],
                 'embedded_citations' => [],
                 'structural_counts' => $structuralCounts,
@@ -168,6 +210,9 @@ class DocumentExtractor
         if ($zip->open($filePath) !== true) {
             return [
                 'paragraphs' => [],
+                'tables' => [],
+                'charts' => [],
+                'media_signatures' => [],
                 'footnotes' => [],
                 'embedded_citations' => [],
                 'structural_counts' => $structuralCounts,
@@ -177,19 +222,39 @@ class DocumentExtractor
             ];
         }
 
+        if ($zip->numFiles > SecurityGuard::MAX_ZIP_ENTRIES) {
+            $zip->close();
+            return [
+                'paragraphs' => [],
+                'tables' => [],
+                'charts' => [],
+                'media_signatures' => [],
+                'footnotes' => [],
+                'embedded_citations' => [],
+                'structural_counts' => $structuralCounts,
+                'raw_text' => '',
+                'format' => 'docx',
+                'warnings' => ['DOCX archive aborted: entry count exceeds safety limit (' . SecurityGuard::MAX_ZIP_ENTRIES . ').'],
+            ];
+        }
+
+        $cumulativeZipBytes = 0;
+
         // Load relationships for hyperlinks
-        $rels = $this->parseDocxRelationships($zip->getFromName('word/_rels/document.xml.rels') ?: '');
+        $relsXml = SecurityGuard::safeReadZipEntry($zip, 'word/_rels/document.xml.rels', $cumulativeZipBytes) ?? '';
+        $rels = $this->parseDocxRelationships($relsXml);
 
         // Load numbering start values & formats (to track Word auto-numbered bibliography items)
-        $numberingInfo = $this->parseDocxNumbering($zip->getFromName('word/numbering.xml') ?: '');
+        $numberingXml = SecurityGuard::safeReadZipEntry($zip, 'word/numbering.xml', $cumulativeZipBytes) ?? '';
+        $numberingInfo = $this->parseDocxNumbering($numberingXml);
         $listCounters = [];
 
         // Parse main document body
-        $documentXml = $zip->getFromName('word/document.xml');
+        $documentXml = SecurityGuard::safeReadZipEntry($zip, 'word/document.xml', $cumulativeZipBytes);
         if (is_string($documentXml) && $documentXml !== '') {
             $dom = new DOMDocument();
             $prevErrors = libxml_use_internal_errors(true);
-            $loaded = $dom->loadXML($documentXml, LIBXML_NONET | LIBXML_NOCDATA | LIBXML_PARSEHUGE);
+            $loaded = $dom->loadXML($documentXml, LIBXML_NONET | LIBXML_NOCDATA);
             libxml_clear_errors();
             libxml_use_internal_errors($prevErrors);
 
@@ -197,12 +262,13 @@ class DocumentExtractor
                 $bodyNode = $dom->getElementsByTagNameNS(self::W_NS, 'body')->item(0);
                 if ($bodyNode instanceof DOMElement) {
                     $pItems = [];
-                    $this->collectBodyParagraphItems($bodyNode, $pItems, $structuralCounts, false);
+                    $this->collectBodyParagraphItems($bodyNode, $pItems, $structuralCounts, false, null, $tables, $rels);
                     $instrBuffer = '';
 
                     foreach ($pItems as $pItem) {
                         $pNode = $pItem['node'];
                         $inTable = $pItem['in_table'];
+                        $tableIdx = $pItem['table_index'] ?? null;
                         $pData = $this->extractDocxParagraphData($pNode, $rels);
                         $style = $pData['style'];
                         $numId = $pData['num_id'];
@@ -235,7 +301,7 @@ class DocumentExtractor
                         $text = TextNormalizer::cleanWhitespace($pData['text']);
                         $hyperlinks = $pData['hyperlinks'];
 
-                        if ($text === '' && $hyperlinks === []) {
+                        if ($text === '' && $hyperlinks === [] && empty($pData['has_drawing']) && empty($pData['has_math'])) {
                             continue;
                         }
 
@@ -246,6 +312,12 @@ class DocumentExtractor
                         }
 
                         $isHeading = (bool) preg_match('/^(heading|title|عنوان)/i', $style) || $pData['has_outline_lvl'];
+                        $headingLevel = $pData['outline_level'];
+                        if ($headingLevel === null && preg_match('/^(?:heading|عنوان)\s*([1-9])\b/iu', $style, $hm)) {
+                            $headingLevel = (int) $hm[1];
+                        } elseif ($headingLevel === null && preg_match('/^(?:title|العنوان)/iu', $style)) {
+                            $headingLevel = 1;
+                        }
                         $isCaptionStyle = (bool) preg_match('/(?:caption|تسمية)/iu', $style);
 
                         $paragraphs[] = [
@@ -254,11 +326,16 @@ class DocumentExtractor
                             'list_index' => $listIndex,
                             'num_id' => $numId,
                             'is_heading' => $isHeading,
+                            'heading_level' => $headingLevel,
                             'hyperlinks' => array_values(array_unique($hyperlinks)),
                             'in_table' => $inTable,
+                            'table_index' => $tableIdx,
                             'is_caption_style' => $isCaptionStyle,
                             'has_drawing' => $pData['has_drawing'],
+                            'drawing_texts' => $pData['drawing_texts'],
                             'has_math' => $pData['has_math'],
+                            'note_anchors' => $pData['note_anchors'],
+                            'superscript_citations' => $pData['superscript_citations'],
                         ];
                     }
                 }
@@ -270,15 +347,43 @@ class DocumentExtractor
         }
 
         // Parse footnotes & endnotes
+        $footnotesXml = SecurityGuard::safeReadZipEntry($zip, 'word/footnotes.xml', $cumulativeZipBytes) ?? '';
+        $endnotesXml = SecurityGuard::safeReadZipEntry($zip, 'word/endnotes.xml', $cumulativeZipBytes) ?? '';
         $footnotes = array_merge(
-            $this->parseDocxNotes($zip->getFromName('word/footnotes.xml') ?: '', 'footnote'),
-            $this->parseDocxNotes($zip->getFromName('word/endnotes.xml') ?: '', 'endnote')
+            $this->parseDocxNotes($footnotesXml, 'footnote'),
+            $this->parseDocxNotes($endnotesXml, 'endnote')
         );
 
         // Parse native Word bibliography XML (word/sources.xml or customXml/item*.xml)
-        $sourcesXml = $zip->getFromName('word/sources.xml');
+        $sourcesXml = SecurityGuard::safeReadZipEntry($zip, 'word/sources.xml', $cumulativeZipBytes);
         if (is_string($sourcesXml) && $sourcesXml !== '') {
             $embeddedCitations = array_merge($embeddedCitations, $this->parseDocxSourcesXml($sourcesXml));
+        }
+
+        // Parse embedded Word charts (word/charts/chart*.xml) and binary media hashes (word/media/*)
+        for ($zi = 0; $zi < $zip->numFiles; $zi++) {
+            $entryName = $zip->getNameIndex($zi);
+            if (!is_string($entryName) || str_contains($entryName, '..')) {
+                continue;
+            }
+            if (preg_match('#^word/charts/chart\d+\.xml$#i', $entryName)) {
+                $chartXml = SecurityGuard::safeReadZipIndex($zip, $zi, $cumulativeZipBytes);
+                if (is_string($chartXml) && $chartXml !== '') {
+                    $parsedChart = $this->parseDocxChartXml($chartXml, $entryName);
+                    if ($parsedChart !== null) {
+                        $charts[] = $parsedChart;
+                    }
+                }
+            } elseif (preg_match('#^word/media/[^/]+$#i', $entryName)) {
+                $mediaBytes = SecurityGuard::safeReadZipIndex($zip, $zi, $cumulativeZipBytes);
+                if (is_string($mediaBytes) && $mediaBytes !== '') {
+                    $mediaSignatures[] = [
+                        'path' => $entryName,
+                        'sha256' => hash('sha256', $mediaBytes),
+                        'size' => strlen($mediaBytes),
+                    ];
+                }
+            }
         }
 
         $zip->close();
@@ -293,6 +398,9 @@ class DocumentExtractor
 
         return [
             'paragraphs' => $paragraphs,
+            'tables' => $tables,
+            'charts' => $charts,
+            'media_signatures' => $mediaSignatures,
             'footnotes' => $footnotes,
             'embedded_citations' => $embeddedCitations,
             'structural_counts' => $structuralCounts,
@@ -306,11 +414,20 @@ class DocumentExtractor
      * Walks w:body via direct DOM child traversal, skipping nested text boxes (w:txbxContent),
      * mc:Fallback, deleted revisions, and counting physical tables, drawings/images, and equations.
      *
-     * @param array<int, array{node: DOMElement, in_table: bool}> $out
+     * @param array<int, array{node: DOMElement, in_table: bool, table_index: ?int}> $out
      * @param array{docx_tables_count: int, docx_images_count: int, docx_equations_count: int} $structuralCounts
+     * @param array<int, array<string, mixed>> $tables
+     * @param array<string, string> $rels
      */
-    private function collectBodyParagraphItems(DOMElement $node, array &$out, array &$structuralCounts, bool $inTable = false): void
-    {
+    private function collectBodyParagraphItems(
+        DOMElement $node,
+        array &$out,
+        array &$structuralCounts,
+        bool $inTable = false,
+        ?int $activeTableIdx = null,
+        array &$tables = [],
+        array $rels = []
+    ): void {
         foreach ($node->childNodes as $child) {
             if (!$child instanceof DOMElement) {
                 continue;
@@ -321,12 +438,14 @@ class DocumentExtractor
             }
             if ($name === 'tbl') {
                 $structuralCounts['docx_tables_count']++;
-                $this->collectBodyParagraphItems($child, $out, $structuralCounts, true);
+                $tblIndex = $structuralCounts['docx_tables_count'];
+                $tables[] = $this->extractDocxTableData($child, $tblIndex, $rels);
+                $this->collectBodyParagraphItems($child, $out, $structuralCounts, true, $tblIndex, $tables, $rels);
                 continue;
             }
             if ($name === 'p') {
                 $this->countStructuralNodesInsideParagraph($child, $structuralCounts);
-                $out[] = ['node' => $child, 'in_table' => $inTable];
+                $out[] = ['node' => $child, 'in_table' => $inTable, 'table_index' => $activeTableIdx];
                 continue;
             }
             if ($name === 'drawing' || $name === 'imagedata') {
@@ -337,8 +456,112 @@ class DocumentExtractor
                 $structuralCounts['docx_equations_count']++;
                 continue;
             }
-            $this->collectBodyParagraphItems($child, $out, $structuralCounts, $inTable);
+            $this->collectBodyParagraphItems($child, $out, $structuralCounts, $inTable, $activeTableIdx, $tables, $rels);
         }
+    }
+
+    /**
+     * Extracts structured rows and cells from a Word <w:tbl> element.
+     *
+     * @param array<string, string> $rels
+     * @return array{table_index: int, rows: array<int, string[]>, caption: string}
+     */
+    private function extractDocxTableData(DOMElement $tblNode, int $tableIndex, array $rels): array
+    {
+        $rows = [];
+        foreach ($tblNode->childNodes as $child) {
+            if (!$child instanceof DOMElement || $child->localName !== 'tr') {
+                continue;
+            }
+            $cells = [];
+            foreach ($child->childNodes as $cellNode) {
+                if (!$cellNode instanceof DOMElement || $cellNode->localName !== 'tc') {
+                    continue;
+                }
+                $cellParts = [];
+                foreach ($cellNode->childNodes as $pNode) {
+                    if ($pNode instanceof DOMElement && $pNode->localName === 'p') {
+                        $t = TextNormalizer::cleanWhitespace($this->extractDocxParagraphData($pNode, $rels)['text']);
+                        if ($t !== '') {
+                            $cellParts[] = $t;
+                        }
+                    }
+                }
+                $cells[] = implode(' ', $cellParts);
+            }
+            if ($cells !== []) {
+                $rows[] = $cells;
+            }
+        }
+
+        $rowSig = '';
+        if (count($rows) >= 2) {
+            $flatCells = [];
+            foreach ($rows as $r) {
+                $rowJoin = strtolower(trim(preg_replace('/\s+/u', ' ', implode('|', $r)) ?? ''));
+                if ($rowJoin !== '' && $rowJoin !== '|') {
+                    $flatCells[] = $rowJoin;
+                }
+            }
+            if (count($flatCells) >= 2) {
+                $rowSig = hash('sha256', implode("\n", $flatCells));
+            }
+        }
+
+        return [
+            'table_index' => $tableIndex,
+            'rows' => $rows,
+            'caption' => '',
+            'row_signature' => $rowSig,
+        ];
+    }
+
+    /**
+     * Parses a word/charts/chart*.xml entry to extract series names, category labels, and numeric values.
+     *
+     * @return array{chart_path: string, labels: string[], values: float[]}|null
+     */
+    private function parseDocxChartXml(string $xml, string $chartPath): ?array
+    {
+        $dom = new DOMDocument();
+        $prev = libxml_use_internal_errors(true);
+        $loaded = $dom->loadXML($xml, LIBXML_NONET);
+        libxml_clear_errors();
+        libxml_use_internal_errors($prev);
+        if (!$loaded) {
+            return null;
+        }
+
+        $labels = [];
+        $values = [];
+        $xpath = new DOMXPath($dom);
+        foreach ($xpath->query('//*[local-name()="t"]') ?: [] as $tNode) {
+            $t = TextNormalizer::cleanWhitespace($tNode->textContent);
+            if ($t !== '' && !in_array($t, $labels, true)) {
+                $labels[] = $t;
+            }
+        }
+        foreach ($xpath->query('//*[local-name()="v"]') ?: [] as $vNode) {
+            $v = trim(TextNormalizer::normalizeDigits($vNode->textContent));
+            if ($v === '') {
+                continue;
+            }
+            if (is_numeric($v)) {
+                $values[] = (float) $v;
+            } elseif (!in_array($v, $labels, true)) {
+                $labels[] = $v;
+            }
+        }
+
+        if ($labels === [] && $values === []) {
+            return null;
+        }
+
+        return [
+            'chart_path' => $chartPath,
+            'labels' => array_slice($labels, 0, 80),
+            'values' => array_slice($values, 0, 120),
+        ];
     }
 
     /**
@@ -374,7 +597,7 @@ class DocumentExtractor
      * hyperlinks, embedded field instructions, math flags, and drawing flags.
      *
      * @param array<string, string> $rels
-     * @return array{text: string, style: string, num_id: ?string, ilvl: int, has_outline_lvl: bool, hyperlinks: string[], instr_text: string, has_drawing: bool, has_math: bool}
+     * @return array{text: string, style: string, num_id: ?string, ilvl: int, has_outline_lvl: bool, hyperlinks: string[], instr_text: string, has_drawing: bool, has_math: bool, note_anchors: array<int, array{type: string, id: string, char_offset: int}>, superscript_citations: string[]}
      */
     private function extractDocxParagraphData(DOMElement $pNode, array $rels): array
     {
@@ -382,13 +605,17 @@ class DocumentExtractor
         $numId = null;
         $ilvl = 0;
         $hasOutlineLvl = false;
+        $outlineLevel = null;
         $hyperlinks = [];
         $instrText = '';
         $text = '';
         $hasDrawing = false;
+        $drawingTexts = [];
         $hasMath = false;
+        $noteAnchors = [];
+        $superscriptCitations = [];
 
-        $walk = function (DOMElement $parent, bool $isSuperscript = false) use (&$walk, &$style, &$numId, &$ilvl, &$hasOutlineLvl, &$hyperlinks, &$instrText, &$text, &$hasDrawing, &$hasMath, $rels): void {
+        $walk = function (DOMElement $parent, bool $isSuperscript = false) use (&$walk, &$style, &$numId, &$ilvl, &$hasOutlineLvl, &$outlineLevel, &$hyperlinks, &$instrText, &$text, &$hasDrawing, &$drawingTexts, &$hasMath, &$noteAnchors, &$superscriptCitations, $rels): void {
             foreach ($parent->childNodes as $child) {
                 if (!$child instanceof DOMElement) {
                     continue;
@@ -404,6 +631,10 @@ class DocumentExtractor
                             $style = trim($prop->getAttributeNS(self::W_NS, 'val'));
                         } elseif ($prop->localName === 'outlineLvl') {
                             $hasOutlineLvl = true;
+                            $rawOl = trim($prop->getAttributeNS(self::W_NS, 'val'));
+                            if (is_numeric($rawOl)) {
+                                $outlineLevel = max(1, min(9, ((int) $rawOl) + 1));
+                            }
                         } elseif ($prop->localName === 'numPr') {
                             foreach ($prop->childNodes as $np) {
                                 if (!$np instanceof DOMElement) {
@@ -426,6 +657,7 @@ class DocumentExtractor
 
                 if ($name === 'drawing' || $name === 'pict' || $name === 'imagedata') {
                     $hasDrawing = true;
+                    $drawingTexts = array_merge($drawingTexts, $this->collectDescendantTextNodes($child));
                     continue;
                 }
 
@@ -451,6 +683,7 @@ class DocumentExtractor
                             }
                         } elseif ($rName === 'drawing' || $rName === 'pict' || $rName === 'imagedata') {
                             $hasDrawing = true;
+                            $drawingTexts = array_merge($drawingTexts, $this->collectDescendantTextNodes($rChild));
                         } elseif ($rName === 't') {
                             $runText .= $rChild->textContent;
                         } elseif ($rName === 'tab') {
@@ -462,6 +695,11 @@ class DocumentExtractor
                         } elseif ($rName === 'footnoteReference' || $rName === 'endnoteReference') {
                             $id = $rChild->getAttributeNS(self::W_NS, 'id');
                             if ($id !== '' && (int) $id > 0) {
+                                $noteAnchors[] = [
+                                    'type' => $rName === 'endnoteReference' ? 'endnote' : 'footnote',
+                                    'id' => $id,
+                                    'char_offset' => mb_strlen($text, 'UTF-8'),
+                                ];
                                 $runText .= ' ';
                             }
                         }
@@ -470,6 +708,7 @@ class DocumentExtractor
                     if ($runSuper && $runText !== '') {
                         $normRun = TextNormalizer::normalizeDigits(trim($runText));
                         if (preg_match('/^\d{1,3}(?:\s*[,;\x{060C}\-\x{2013}\x{2014}]\s*\d{1,3})*$/u', $normRun)) {
+                            $superscriptCitations[] = $normRun;
                             $text .= ' [' . $normRun . '] ';
                             continue;
                         }
@@ -505,11 +744,46 @@ class DocumentExtractor
             'num_id' => $numId,
             'ilvl' => $ilvl,
             'has_outline_lvl' => $hasOutlineLvl,
+            'outline_level' => $outlineLevel,
             'hyperlinks' => $hyperlinks,
             'instr_text' => $instrText,
             'has_drawing' => $hasDrawing,
+            'drawing_texts' => array_values(array_unique(array_filter($drawingTexts, static fn(string $s): bool => $s !== ''))),
             'has_math' => $hasMath,
+            'note_anchors' => $noteAnchors,
+            'superscript_citations' => $superscriptCitations,
         ];
+    }
+
+    /**
+     * Collects DrawingML/VML shape text (<a:t> or nested <w:t> inside drawings) for figure consistency checks.
+     *
+     * @return string[]
+     */
+    private function collectDescendantTextNodes(DOMElement $node): array
+    {
+        $texts = [];
+        $stack = [$node];
+        while ($stack !== []) {
+            $cur = array_pop($stack);
+            foreach ($cur->childNodes as $child) {
+                if (!$child instanceof DOMElement) {
+                    continue;
+                }
+                if ($child->localName === 'Fallback' || $child->localName === 'del') {
+                    continue;
+                }
+                if ($child->localName === 't') {
+                    $clean = TextNormalizer::cleanWhitespace($child->textContent);
+                    if ($clean !== '') {
+                        $texts[] = $clean;
+                    }
+                } else {
+                    $stack[] = $child;
+                }
+            }
+        }
+        return $texts;
     }
 
     private function extractDocxParagraphText(DOMElement $pNode): string
@@ -878,6 +1152,9 @@ class DocumentExtractor
 
         return [
             'paragraphs' => $this->splitTextIntoParagraphs($result['text']),
+            'tables' => [],
+            'charts' => [],
+            'media_signatures' => [],
             'footnotes' => [],
             'embedded_citations' => [],
             'structural_counts' => $this->emptyStructuralCounts(),
@@ -1177,7 +1454,7 @@ class DocumentExtractor
             $text = $dm[1];
         }
 
-        // Extract \footnote{...} with balanced braces
+        // Extract \footnote{...} and \endnote{...} with balanced braces
         $footnotes = [];
         $fnCounter = 1;
         $text = $this->extractLatexBracedCommand($text, 'footnote', static function (string $inner) use (&$footnotes, &$fnCounter): string {
@@ -1186,6 +1463,18 @@ class DocumentExtractor
                 $footnotes[] = [
                     'id' => (string) $fnCounter++,
                     'type' => 'footnote',
+                    'text' => $clean,
+                ];
+            }
+            return ' ';
+        });
+        $enCounter = 1;
+        $text = $this->extractLatexBracedCommand($text, 'endnote', static function (string $inner) use (&$footnotes, &$enCounter): string {
+            $clean = trim((string) preg_replace('/\s+/', ' ', $inner));
+            if ($clean !== '') {
+                $footnotes[] = [
+                    'id' => (string) $enCounter++,
+                    'type' => 'endnote',
                     'text' => $clean,
                 ];
             }
@@ -1217,15 +1506,21 @@ class DocumentExtractor
             }
         }
 
-        // Map \begin{table|figure|equation|algorithm} labels and emit clean caption lines
+        // Map \begin{table|figure|equation|algorithm} labels, extract LaTeX tabular rows & preserve unnumbered math
         $labelMap = [];
+        $texTables = [];
         $envCounters = ['table' => 0, 'figure' => 0, 'equation' => 0, 'algorithm' => 0];
         $envLabels = ['table' => 'Table', 'figure' => 'Figure', 'equation' => 'Equation', 'algorithm' => 'Algorithm'];
         $body = (string) preg_replace_callback(
-            '/\\\\begin\{(table|figure|equation|algorithm)\*?\}(.*?)\\\\end\{\1\*?\}/s',
-            function (array $m) use (&$envCounters, &$labelMap, $envLabels): string {
+            '/\\\\begin\{(table|figure|equation|algorithm)(\*?)\}(.*?)\\\\end\{\1\2\}/s',
+            function (array $m) use (&$envCounters, &$labelMap, &$texTables, $envLabels): string {
                 $env = strtolower($m[1]);
-                $inner = $m[2];
+                $isStar = $m[2] === '*';
+                $inner = $m[3];
+                if ($env === 'equation' && $isStar) {
+                    $eqBody = trim((string) preg_replace('/\\\\label\{[^}]+\}/', '', $inner));
+                    return "\n\n__MATH_BLOCK__ " . $this->cleanLatexText($eqBody) . "\n\n";
+                }
                 $envCounters[$env]++;
                 $n = $envCounters[$env];
                 $display = $env === 'equation'
@@ -1241,15 +1536,40 @@ class DocumentExtractor
                     $caption = $this->cleanLatexText($cm[1]);
                 }
 
+                if ($env === 'table' && preg_match('/\\\\begin\{tabular\}\{[^}]*\}(.*?)\\\\end\{tabular\}/s', $inner, $tm)) {
+                    $rawRows = preg_split('/\\\\\\\\/', $tm[1]) ?: [];
+                    $rows = [];
+                    foreach ($rawRows as $rr) {
+                        $rrClean = trim((string) preg_replace('/\\\\(?:hline|toprule|midrule|bottomrule|cline\{[^}]*\})/', '', $rr));
+                        if ($rrClean === '') {
+                            continue;
+                        }
+                        $cells = array_map(fn(string $c): string => $this->cleanLatexText($c), explode('&', $rrClean));
+                        if ($cells !== []) {
+                            $rows[] = $cells;
+                        }
+                    }
+                    if ($rows !== []) {
+                        $sigParts = array_map(static fn(array $r): string => strtolower(trim(implode('|', $r))), $rows);
+                        $texTables[] = [
+                            'table_index' => $n,
+                            'rows' => $rows,
+                            'caption' => $caption,
+                            'row_signature' => count($rows) >= 2 ? hash('sha256', implode("\n", $sigParts)) : '',
+                        ];
+                    }
+                }
+
                 if ($env === 'equation') {
                     $eqBody = trim((string) preg_replace('/\\\\label\{[^}]+\}/', '', $inner));
-                    return "\n\n" . $this->cleanLatexText($eqBody) . ' (' . $n . ")\n\n";
+                    return "\n\n__MATH_BLOCK__ " . $this->cleanLatexText($eqBody) . ' (' . $n . ")\n\n";
                 }
 
                 return "\n\n" . $display . ': ' . ($caption !== '' ? $caption : '') . "\n\n";
             },
             $body
         );
+        $body = (string) preg_replace('/\$\$(.+?)\$\$/s', "\n\n__MATH_BLOCK__ $1\n\n", $body);
 
         // Replace \ref / \eqref / \autoref / \cref with resolved labels
         $body = (string) preg_replace_callback(
@@ -1299,7 +1619,8 @@ class DocumentExtractor
         $blocks = preg_split('/\n{2,}/', $body) ?: [];
         $paragraphs = [];
         foreach ($blocks as $block) {
-            $clean = TextNormalizer::cleanWhitespace($block);
+            $isMath = str_contains($block, '__MATH_BLOCK__');
+            $clean = TextNormalizer::cleanWhitespace(str_replace('__MATH_BLOCK__', '', $block));
             if ($clean === '') {
                 continue;
             }
@@ -1314,7 +1635,7 @@ class DocumentExtractor
                 'in_table' => false,
                 'is_caption_style' => $isCaption,
                 'has_drawing' => false,
-                'has_math' => false,
+                'has_math' => $isMath,
             ];
         }
 
@@ -1350,6 +1671,9 @@ class DocumentExtractor
         $rawLines = array_map(static fn(array $p): string => $p['text'], $paragraphs);
         return [
             'paragraphs' => $paragraphs,
+            'tables' => $texTables,
+            'charts' => [],
+            'media_signatures' => [],
             'footnotes' => $footnotes,
             'embedded_citations' => [],
             'structural_counts' => $this->emptyStructuralCounts(),

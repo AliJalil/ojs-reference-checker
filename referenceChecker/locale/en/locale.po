@@ -146,3 +146,245 @@ msgstr "Minimum Recent References Threshold (Last 5 Years %)"
 
 msgid "plugins.generic.referenceChecker.settings.maxSelfCitationPct"
 msgstr "Maximum Author Self-Citation Threshold (%)"
+
+msgid "plugins.generic.referenceChecker.settings.localLlmUrl"
+msgstr "Local Open-Source LLM Endpoint (Optional)"
+
+msgid "plugins.generic.referenceChecker.settings.localLlmUrlDescription"
+msgstr "Leave empty to use built-in lightweight NLP only, or enter a local Ollama / OpenAI-compatible server URL (e.g., http://localhost:11434) for ambiguous citation context checks. No paid API keys required."
+
+msgid "plugins.generic.referenceChecker.settings.localLlmModel"
+msgstr "Local LLM Model Name (Optional)"
+
+msgid "plugins.generic.referenceChecker.settings.enableStatisticalAudit"
+msgstr "Enable Statistical Reporting & Numerical Consistency Auditor"
+
+msgid "plugins.generic.referenceChecker.settings.statisticalDiscipline"
+msgstr "Statistical Reporting Discipline Profile"
+
+msgid "plugins.generic.referenceChecker.settings.statisticalDisciplineDescription"
+msgstr "Select how strict mandatory vs. optional statistical reporting rules should be (Auto-detect adapts to clinical, social/APA, engineering, or humanities manuscripts)."
+
+msgid "plugins.generic.referenceChecker.settings.discipline.auto"
+msgstr "Auto-detect from manuscript"
+
+msgid "plugins.generic.referenceChecker.settings.discipline.general_empirical"
+msgstr "General Empirical Research"
+
+msgid "plugins.generic.referenceChecker.settings.discipline.medicine_clinical"
+msgstr "Medicine & Clinical Sciences"
+
+msgid "plugins.generic.referenceChecker.settings.discipline.social_education"
+msgstr "Social Sciences & Education (APA)"
+
+msgid "plugins.generic.referenceChecker.settings.discipline.engineering_cs"
+msgstr "Engineering & Computer Science"
+
+msgid "plugins.generic.referenceChecker.settings.discipline.humanities_qualitative"
+msgstr "Humanities & Qualitative Studies"
+
+msgid "plugins.generic.referenceChecker.settings.ethicsTitle"
+msgstr "Research Ethics & Publication Compliance Auditor"
+
+msgid "plugins.generic.referenceChecker.settings.enableEthicsAudit"
+msgstr "Enable Research Ethics & Publication Compliance Auditor"
+
+msgid "plugins.generic.referenceChecker.settings.ethicsJournalPolicy"
+msgstr "Journal Compliance Policy"
+
+msgid "plugins.generic.referenceChecker.settings.ethicsJournalPolicyDescription"
+msgstr "Select how strict mandatory disclosure requirements are; automated checks report missing evidence for editorial verification without judging misconduct."
+
+msgid "plugins.generic.referenceChecker.settings.ethicsDiscipline"
+msgstr "Ethics Discipline Profile"
+
+msgid "plugins.generic.referenceChecker.settings.ethicsCustomMandatory"
+msgstr "Additional Journal-Specific Mandatory Declarations (Optional)"
+
+msgid "plugins.generic.referenceChecker.settings.ethicsCustomMandatoryDescription"
+msgstr "Comma-separated declaration keys to enforce as mandatory for this journal (e.g., data_availability,author_contributions,ethics_approval,trial_registration)."
+
+msgid "plugins.generic.referenceChecker.settings.discipline.animal_preclinical"
+msgstr "Preclinical & Animal Research"
+
+msgid "plugins.generic.referenceChecker.settings.ethicsPolicy.standard_icmje"
+msgstr "Standard ICMJE / COPE Policy"
+
+msgid "plugins.generic.referenceChecker.settings.ethicsPolicy.strict_biomedical"
+msgstr "Strict Biomedical & Guidelines Policy"
+
+msgid "plugins.generic.referenceChecker.settings.ethicsPolicy.open_science"
+msgstr "Open Science & Data Sharing Policy"
+
+msgid "plugins.generic.referenceChecker.settings.ethicsPolicy.humanities_minimal"
+msgstr "Humanities & Conceptual Scholarship Policy"
+
+msgid "plugins.generic.referenceChecker.settings.imageTitle"
+msgstr "Research Image Integrity Auditor"
+
+msgid "plugins.generic.referenceChecker.settings.enableImageAudit"
+msgstr "Enable Research Image Integrity & Similarity Screening"
+
+msgid "plugins.generic.referenceChecker.settings.imageSensitivity"
+msgstr "Image Forensic Sensitivity"
+
+msgid "plugins.generic.referenceChecker.settings.imageSensitivity.balanced"
+msgstr "Balanced (Recommended)"
+
+msgid "plugins.generic.referenceChecker.settings.imageSensitivity.strict"
+msgstr "Strict (Surface borderline similarities)"
+
+msgid "plugins.generic.referenceChecker.settings.imageSensitivity.conservative"
+msgstr "Conservative (Only high-confidence overlaps)"
+
+msgid "plugins.generic.referenceChecker.settings.enableAbstractAudit"
+msgstr "Enable Abstract & Manuscript Consistency Auditor"
+
+msgid "plugins.generic.referenceChecker.settings.enableStructureAudit"
+msgstr "Enable Manuscript Structure & Completeness Auditor"
+
+msgid "plugins.generic.referenceChecker.settings.structureDiscipline"
+msgstr "Manuscript Structure Discipline Profile"
+
+msgid "plugins.generic.referenceChecker.settings.structureTemplate"
+msgstr "Journal Structure Template"
+
+msgid "plugins.generic.referenceChecker.settings.structureCustomSections"
+msgstr "Custom Required Journal Sections (Optional)"
+
+msgid "plugins.generic.referenceChecker.settings.structureDisc.medical_sciences"
+msgstr "Medical & Clinical Sciences (IMRaD)"
+
+msgid "plugins.generic.referenceChecker.settings.structureDisc.engineering"
+msgstr "Engineering Sciences"
+
+msgid "plugins.generic.referenceChecker.settings.structureDisc.computer_science"
+msgstr "Computer Science"
+
+msgid "plugins.generic.referenceChecker.settings.structureDisc.natural_sciences"
+msgstr "Natural Sciences (IMRaD)"
+
+msgid "plugins.generic.referenceChecker.settings.structureDisc.humanities"
+msgstr "Humanities (Thematic Structure)"
+
+msgid "plugins.generic.referenceChecker.settings.structureDisc.social_sciences"
+msgstr "Social Sciences"
+
+msgid "plugins.generic.referenceChecker.settings.structureTpl.auto_by_discipline"
+msgstr "Auto by Discipline"
+
+msgid "plugins.generic.referenceChecker.settings.structureTpl.imrad_standard"
+msgstr "Standard IMRaD Template"
+
+msgid "plugins.generic.referenceChecker.settings.structureTpl.ieee_cs_engineering"
+msgstr "Engineering / CS / IEEE Template"
+
+msgid "plugins.generic.referenceChecker.settings.structureTpl.apa_social_science"
+msgstr "Social Science / APA Template"
+
+msgid "plugins.generic.referenceChecker.settings.structureTpl.humanities_monograph"
+msgstr "Humanities Thematic Template"
+
+msgid "plugins.generic.referenceChecker.settings.enableTextReuseAudit"
+msgstr "Enable Text Reuse & Internal Similarity Auditor (Non-Plagiarism Self-Overlap Check)"
+
+msgid "plugins.generic.referenceChecker.settings.enableAnomalyDetector"
+msgstr "Enable Editorial Citation & Bibliographic Anomaly Detection"
+
+msgid "plugins.generic.referenceChecker.settings.anomalyMaxAuthorPct"
+msgstr "Max Single-Author Citation Concentration (%)"
+
+msgid "plugins.generic.referenceChecker.settings.anomalyMaxJournalPct"
+msgstr "Max Single-Journal Citation Concentration (%)"
+
+msgid "plugins.generic.referenceChecker.settings.anomalyMaxJournalSelfPct"
+msgstr "Max Target Journal Self-Citation Rate (%)"
+
+msgid "plugins.generic.referenceChecker.settings.anomalyMaxInstitutionPct"
+msgstr "Max Institutional Citation Concentration (%)"
+
+
+msgid "plugins.generic.referenceChecker.settings.policyEngineTitle"
+msgstr "Journal Editorial Policy Engine (Multi-Journal Isolated & Versioned)"
+
+msgid "plugins.generic.referenceChecker.settings.policyActiveVersion"
+msgstr "Active Version & Hash"
+
+msgid "plugins.generic.referenceChecker.settings.policyTemplate"
+msgstr "Base Reusable Policy Template"
+
+msgid "plugins.generic.referenceChecker.settings.policyTemplateDescription"
+msgstr "Reusable baseline isolated strictly to this journal context. Overrides below generate a new versioned policy snapshot on save."
+
+msgid "plugins.generic.referenceChecker.settings.policyName"
+msgstr "Journal Policy Title"
+
+msgid "plugins.generic.referenceChecker.settings.policyRefMin"
+msgstr "Min Unique References"
+
+msgid "plugins.generic.referenceChecker.settings.policyRefMax"
+msgstr "Max Unique References"
+
+msgid "plugins.generic.referenceChecker.settings.policyRefSeverity"
+msgstr "Reference Count Severity"
+
+msgid "plugins.generic.referenceChecker.settings.policySeverity.blocking"
+msgstr "Blocking (Hold Submission)"
+
+msgid "plugins.generic.referenceChecker.settings.policySeverity.warning"
+msgstr "Warning (Editorial Review)"
+
+msgid "plugins.generic.referenceChecker.settings.policySeverity.recommendation"
+msgstr "Recommendation (Advisory)"
+
+msgid "plugins.generic.referenceChecker.settings.policyAllowedStyles"
+msgstr "Allowed Citation Styles (comma-separated: numbered,author_year,footnotes)"
+
+msgid "plugins.generic.referenceChecker.settings.policyAbsMinWords"
+msgstr "Abstract Min Words"
+
+msgid "plugins.generic.referenceChecker.settings.policyAbsMaxWords"
+msgstr "Abstract Max Words"
+
+msgid "plugins.generic.referenceChecker.settings.policyAbsRequireStructured"
+msgstr "Require Structured Abstract Subheadings"
+
+msgid "plugins.generic.referenceChecker.settings.policyKeywordMin"
+msgstr "Min Keywords Count"
+
+msgid "plugins.generic.referenceChecker.settings.policyKeywordMax"
+msgstr "Max Keywords Count"
+
+msgid "plugins.generic.referenceChecker.settings.policyBodyMinWords"
+msgstr "Manuscript Min Body Words"
+
+msgid "plugins.generic.referenceChecker.settings.policyBodyMaxWords"
+msgstr "Manuscript Max Body Words"
+
+msgid "plugins.generic.referenceChecker.settings.policyMaxTables"
+msgstr "Max Tables Allowed"
+
+msgid "plugins.generic.referenceChecker.settings.policyMaxFigures"
+msgstr "Max Figures/Images Allowed"
+
+msgid "plugins.generic.referenceChecker.settings.policyRequiredGuidelines"
+msgstr "Required Reporting Guidelines (CONSORT, PRISMA, STROBE, CARE, ARRIVE)"
+
+msgid "plugins.generic.referenceChecker.settings.policyOverridesJson"
+msgstr "Full Rule Configuration & Toggles (JSON)"
+
+msgid "plugins.generic.referenceChecker.settings.policyOverridesJsonDescription"
+msgstr "Enable/disable individual rules, tune severities (blocking/warning/recommendation), and define discipline rules."
+
+msgid "plugins.generic.referenceChecker.settings.policyChangeNote"
+msgstr "Policy Version Audit Note"
+
+
+msgid "plugins.generic.referenceChecker.settings.batchMaxConcurrency"
+msgstr "Batch Queue Max Concurrent Workers (1-8)"
+
+msgid "plugins.generic.referenceChecker.settings.batchMaxRetries"
+msgstr "Batch Job Max Automatic Retries (0-5)"
+
+msgid "plugins.generic.referenceChecker.settings.batchRetryBackoffSeconds"
+msgstr "Retry Backoff Base Interval (seconds)"

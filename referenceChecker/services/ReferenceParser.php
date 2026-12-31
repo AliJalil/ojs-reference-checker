@@ -238,6 +238,9 @@ class ReferenceParser
 
     private function isEndHeading(string $text, bool $isHeading): bool
     {
+        if (preg_match('/^(?:acknowledg?ements?|funding(?:\s+statement)?|conflicts?\s+of\s+interest|competing\s+interests?|data\s+availability|authors?\'?\s+contributions?|ethics(?:\s+approval)?|declarations?|الشكر\s+والتقدير|التمويل|تضارب\s+المصالح|إتاحة\s+البيانات|إسهامات\s+المؤلفين|الموافقة\s+الأخلاقية)\s*[:：]/iu', trim($text))) {
+            return true;
+        }
         if (mb_strlen($text, 'UTF-8') > 70) {
             return false;
         }
@@ -425,6 +428,8 @@ class ReferenceParser
         $authors = $this->extractAuthors($raw, $year, $language);
         $title = $this->extractTitle($raw, $year, $language);
         $venue = $this->extractVenue($raw, $title, $doi, $url);
+        $biblio = $this->extractBibliographicDetails($normDigits, $venue);
+        $journal = $biblio['journal'];
 
         $flags = [];
         $currentYear = (int) date('Y');
@@ -475,10 +480,15 @@ class ReferenceParser
             'author_surnames' => $authors['surnames'],
             'title' => $title,
             'venue' => $venue,
+            'journal' => $journal,
+            'volume' => $biblio['volume'],
+            'issue' => $biblio['issue'],
+            'pages' => $biblio['pages'],
             'search_query' => $searchQuery,
             'intrinsic_flags' => $flags,
             'is_duplicate' => false,
             'duplicate_of' => null,
+            'duplicated_doi_with' => [],
         ];
     }
 
@@ -811,6 +821,78 @@ class ReferenceParser
     }
 
     /**
+     * Extracts structured journal name, volume, issue, and page range from English and Arabic citations.
+     *
+     * @return array{journal: string, volume: ?string, issue: ?string, pages: ?string}
+     */
+    private function extractBibliographicDetails(string $normDigits, string $venue): array
+    {
+        $volume = null;
+        $issue = null;
+        $pages = null;
+
+        $searchSpace = $venue !== '' ? TextNormalizer::normalizeDigits($venue) : $normDigits;
+        // Strip DOIs and URLs before matching numbers
+        $cleanSpace = (string) preg_replace('/https?:\/\/\S+|10\.\d{4,9}\/\S+/i', '', $searchSpace);
+
+        // 1. Compact APA/IEEE style: "14(3), 120-135" or "14 (3): 120–135"
+        if (preg_match('/(?:^|[\s,،\.])(\d{1,4})\s*\(\s*(\d{1,4}[a-z]?)\s*\)(?:\s*[,،:]\s*(?:pp?\.?\s*)?(\d{1,5}\s*[\-\x{2013}\x{2014}]\s*\d{1,5}|\d{1,5}))?/iu', $cleanSpace, $m)) {
+            $volCand = (int) $m[1];
+            if ($volCand >= 1 && $volCand < 1900) {
+                $volume = $m[1];
+                $issue = $m[2];
+                if (!empty($m[3])) {
+                    $pages = $this->normalizePageRange($m[3]);
+                }
+            }
+        }
+
+        // 2. Explicit labels (English: Vol. 14, No. 3, pp. 120-135; Arabic: المجلد 14، العدد 3، ص 120-135)
+        if ($volume === null && preg_match('/(?:\bvol(?:ume)?\.?\s*[:=]?\s*|(?:المجلد|مجلد|مج\.?|الجزء|ج\.?)\s*[\(\[:\s]*)\s*(\d{1,4})\b/iu', $cleanSpace, $vm)) {
+            $volume = $vm[1];
+        }
+        if ($issue === null && preg_match('/(?:\b(?:no|issue|num)\.?\s*[:=]?\s*|(?:العدد|عدد|ع\.?)\s*[\(\[:\s]*)\s*(\d{1,4})\b/iu', $cleanSpace, $im)) {
+            $issue = $im[1];
+        }
+        if ($pages === null && preg_match('/(?:\bpp?\.?\s*[:=]?\s*|(?:ص\s*ص|صفحة|ص\.?)\s*[:\s]*)\s*(\d{1,5}(?:\s*[\-\x{2013}\x{2014}]\s*\d{1,5})?)/iu', $cleanSpace, $pm)) {
+            $pages = $this->normalizePageRange($pm[1]);
+        }
+        // Fallback standalone page range after comma/colon/period at end: ", 120-135."
+        if ($pages === null && preg_match('/[,،:]\s*(\d{1,5}\s*[\-\x{2013}\x{2014}]\s*\d{1,5})\s*(?:[\.\)]|$)/u', $cleanSpace, $pm2)) {
+            $rangeParts = preg_split('/[\-\x{2013}\x{2014}]/u', $pm2[1]);
+            $pStart = (int) trim((string) ($rangeParts[0] ?? 0));
+            $pEnd = (int) trim((string) ($rangeParts[1] ?? 0));
+            if ($pStart > 0 && $pEnd >= $pStart && !($pStart >= 1900 && $pEnd <= 2100 && ($pEnd - $pStart) <= 10)) {
+                $pages = $this->normalizePageRange($pm2[1]);
+            }
+        }
+
+        // Derive clean journal name by stripping trailing volume/issue/page segments from $venue
+        $journal = $venue;
+        if ($journal !== '') {
+            $journalNorm = TextNormalizer::normalizeDigits($journal);
+            $cut = (string) preg_replace('/[\s,،]*(?:\bvol(?:ume)?\.?\s*\d+.*|\bno\.?\s*\d+.*|\bpp?\.?\s*\d+.*|\d{1,4}\s*\(\s*\d{1,4}.*|(?:المجلد|مجلد|مج\.?|العدد|عدد|ع\.?|ص\s*ص|ص\.?)\s*[\(\[:\s]*\d+.*)$/iu', '', $journalNorm);
+            $cut = $this->mbTrim($cut, true);
+            if ($cut !== '') {
+                $journal = mb_substr($cut, 0, 140, 'UTF-8');
+            }
+        }
+
+        return [
+            'journal' => $journal,
+            'volume' => $volume,
+            'issue' => $issue,
+            'pages' => $pages,
+        ];
+    }
+
+    private function normalizePageRange(string $rawPages): string
+    {
+        $clean = (string) preg_replace('/\s*[\-\x{2013}\x{2014}]\s*/u', '-', trim($rawPages));
+        return trim($clean);
+    }
+
+    /**
      * UTF-8 safe punctuation trimmer (avoids PHP trim() corrupting multi-byte Arabic characters starting with 0xD8).
      */
     private function mbTrim(string $str, bool $stripParensAndQuotes = false): string
@@ -827,7 +909,8 @@ class ReferenceParser
     }
 
     /**
-     * Marks duplicate references within the bibliography list.
+     * Marks duplicate references within the bibliography list AND flags distinct works
+     * that were mistakenly or fraudulently assigned the exact same DOI.
      *
      * @param array<int, array<string, mixed>> $references
      */
@@ -836,10 +919,6 @@ class ReferenceParser
         $count = count($references);
         for ($i = 0; $i < $count; $i++) {
             for ($j = $i + 1; $j < $count; $j++) {
-                if ($references[$j]['is_duplicate']) {
-                    continue;
-                }
-
                 $sameDoi = !empty($references[$i]['doi']) && !empty($references[$j]['doi'])
                     && strtolower((string) $references[$i]['doi']) === strtolower((string) $references[$j]['doi']);
 
@@ -847,6 +926,23 @@ class ReferenceParser
                 $titleB = (string) ($references[$j]['title'] ?? '');
                 $titleSim = ($titleA !== '' && $titleB !== '') ? TextNormalizer::similarityScore($titleA, $titleB) : 0.0;
                 $rawSim = TextNormalizer::similarityScore((string) $references[$i]['raw_text'], (string) $references[$j]['raw_text']);
+
+                // If two entries share a DOI but have clearly different titles, flag as duplicated DOI conflict (do NOT skip verification!)
+                if ($sameDoi && $titleA !== '' && $titleB !== '' && $titleSim < 0.65 && $rawSim < 0.70) {
+                    $references[$i]['duplicated_doi_with'][] = (int) $references[$j]['index'];
+                    $references[$j]['duplicated_doi_with'][] = (int) $references[$i]['index'];
+                    if (!in_array('duplicated_doi_different_works', $references[$i]['intrinsic_flags'], true)) {
+                        $references[$i]['intrinsic_flags'][] = 'duplicated_doi_different_works';
+                    }
+                    if (!in_array('duplicated_doi_different_works', $references[$j]['intrinsic_flags'], true)) {
+                        $references[$j]['intrinsic_flags'][] = 'duplicated_doi_different_works';
+                    }
+                    continue;
+                }
+
+                if ($references[$j]['is_duplicate']) {
+                    continue;
+                }
 
                 if ($sameDoi || ($titleSim >= 0.90 && mb_strlen($titleA, 'UTF-8') >= 15) || $rawSim >= 0.92) {
                     $references[$j]['is_duplicate'] = true;
@@ -921,6 +1017,16 @@ class ReferenceParser
             if (empty($ref['venue']) && !empty($bestMeta['venue'])) {
                 $ref['venue'] = (string) $bestMeta['venue'];
                 $enriched = true;
+            }
+            if (empty($ref['journal']) && !empty($bestMeta['venue'])) {
+                $ref['journal'] = (string) $bestMeta['venue'];
+                $enriched = true;
+            }
+            foreach (['volume', 'issue', 'pages'] as $bKey) {
+                if (empty($ref[$bKey]) && !empty($bestMeta[$bKey])) {
+                    $ref[$bKey] = (string) $bestMeta[$bKey];
+                    $enriched = true;
+                }
             }
             if (empty($ref['authors']) && !empty($bestMeta['authors']) && is_array($bestMeta['authors'])) {
                 $ref['authors'] = array_values($bestMeta['authors']);

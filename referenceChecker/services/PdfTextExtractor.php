@@ -20,6 +20,10 @@ class PdfTextExtractor
         if (!is_file($filePath)) {
             return ['text' => '', 'method' => 'none', 'warnings' => ['PDF file is missing or unreadable.']];
         }
+        $pdfSize = @filesize($filePath);
+        if ($pdfSize === false || $pdfSize > SecurityGuard::MAX_UPLOAD_BYTES) {
+            return ['text' => '', 'method' => 'none', 'warnings' => ['PDF file exceeds maximum allowed audit size (50 MB).']];
+        }
 
         // Tier 1: poppler-utils pdftotext (standard on Linux servers)
         $cliText = $this->tryPdftotextCli($filePath);
@@ -299,19 +303,19 @@ class PdfTextExtractor
             $rawData = rtrim(substr($binary, $dataStart, $endPos - $dataStart), "\r\n");
             $offset = $endPos + 9;
 
-            if ($rawData === '') {
+            if ($rawData === '' || strlen($rawData) > SecurityGuard::MAX_PDF_STREAM_BYTES) {
                 continue;
             }
 
             if (preg_match('/\/Filter\b[^\/]*\/FlateDecode/i', $header) || str_contains($header, '/FlateDecode')) {
-                $decoded = @gzuncompress($rawData);
+                $decoded = @gzuncompress($rawData, SecurityGuard::MAX_PDF_STREAM_BYTES);
                 if ($decoded === false) {
-                    $decoded = @gzinflate($rawData);
+                    $decoded = @gzinflate($rawData, SecurityGuard::MAX_PDF_STREAM_BYTES);
                 }
                 if ($decoded === false && strlen($rawData) > 2) {
-                    $decoded = @gzinflate(substr($rawData, 2));
+                    $decoded = @gzinflate(substr($rawData, 2), SecurityGuard::MAX_PDF_STREAM_BYTES);
                 }
-                if (is_string($decoded) && $decoded !== '') {
+                if (is_string($decoded) && $decoded !== '' && strlen($decoded) <= SecurityGuard::MAX_PDF_STREAM_BYTES) {
                     $streams[] = $decoded;
                 }
             } elseif (str_contains($rawData, 'BT') || str_contains($rawData, 'beginbfchar') || str_contains($rawData, 'beginbfrange')) {

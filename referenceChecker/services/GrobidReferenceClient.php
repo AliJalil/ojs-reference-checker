@@ -21,7 +21,11 @@ class GrobidReferenceClient
     public function extractReferencesFromPdf(string $pdfPath, string $grobidBaseUrl, ?callable $httpTransport = null): array
     {
         $baseUrl = rtrim(trim($grobidBaseUrl), '/');
-        if ($baseUrl === '' || !is_file($pdfPath) || !preg_match('/^https?:\/\//i', $baseUrl)) {
+        if ($baseUrl === '' || !is_file($pdfPath) || !SecurityGuard::validateConfiguredServiceUrl($baseUrl)) {
+            return [];
+        }
+        $size = @filesize($pdfPath);
+        if ($size === false || $size > SecurityGuard::MAX_UPLOAD_BYTES) {
             return [];
         }
 
@@ -178,7 +182,7 @@ class GrobidReferenceClient
         }
 
         $ch = curl_init();
-        curl_setopt_array($ch, [
+        $opts = [
             CURLOPT_URL => $endpoint,
             CURLOPT_POST => true,
             CURLOPT_POSTFIELDS => [
@@ -186,10 +190,17 @@ class GrobidReferenceClient
                 'consolidateHeader' => '0',
             ],
             CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_FOLLOWLOCATION => false,
             CURLOPT_CONNECTTIMEOUT => 3,
             CURLOPT_TIMEOUT => 8,
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_SSL_VERIFYHOST => 2,
             CURLOPT_HTTPHEADER => ['Accept: application/xml'],
-        ]);
+        ];
+        if (defined('CURLOPT_PROTOCOLS') && defined('CURLPROTO_HTTP') && defined('CURLPROTO_HTTPS')) {
+            $opts[CURLOPT_PROTOCOLS] = CURLPROTO_HTTP | CURLPROTO_HTTPS;
+        }
+        curl_setopt_array($ch, $opts);
 
         $body = curl_exec($ch);
         $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);

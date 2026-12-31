@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace APP\plugins\generic\referenceChecker\classes;
 
 use APP\plugins\generic\referenceChecker\classes\migration\ReferenceCheckerMigration;
+use APP\plugins\generic\referenceChecker\services\DashboardAnalyticsService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Throwable;
@@ -13,13 +14,18 @@ class ReportRepository
 {
     private const REPORTS_TABLE = 'reference_checker_reports';
     private const CACHE_TABLE = 'reference_checker_cache';
+    private static bool $tablesVerified = false;
 
     public function ensureTablesExist(): void
     {
+        if (self::$tablesVerified) {
+            return;
+        }
         if (!Schema::hasTable(self::REPORTS_TABLE) || !Schema::hasTable(self::CACHE_TABLE)) {
             $migration = new ReferenceCheckerMigration();
             $migration->up();
         }
+        self::$tablesVerified = true;
     }
 
     /**
@@ -63,6 +69,158 @@ class ReportRepository
         ]);
 
         return $report;
+    }
+
+    /**
+     * Lists chronological revision audit history for a submission, linking every report
+     * to its OJS submission_file_id, file name, and SHA-256 checksum.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function getReportsBySubmission(int $submissionId, int $limit = 50): array
+    {
+        $this->ensureTablesExist();
+
+        $rows = DB::table(self::REPORTS_TABLE)
+            ->where('submission_id', $submissionId)
+            ->where('status', 'completed')
+            ->orderByDesc('report_id')
+            ->limit($limit)
+            ->get();
+
+        $total = count($rows);
+        $history = [];
+        $idx = 0;
+        foreach ($rows as $row) {
+            $summary = json_decode((string) ($row->summary_json ?? '{}'), true);
+            $history[] = [
+                'report_id' => (int) $row->report_id,
+                'revision_number' => $total - $idx,
+                'context_id' => (int) $row->context_id,
+                'submission_id' => (int) $row->submission_id,
+                'submission_file_id' => (int) $row->submission_file_id,
+                'file_name' => (string) $row->file_name,
+                'file_checksum' => $row->file_checksum !== null ? (string) $row->file_checksum : null,
+                'checked_by_user_id' => $row->checked_by_user_id !== null ? (int) $row->checked_by_user_id : null,
+                'status' => (string) $row->status,
+                'summary' => is_array($summary) ? $summary : [],
+                'created_at' => (string) ($row->created_at ?? ''),
+            ];
+            $idx++;
+        }
+
+        return $history;
+    }
+
+    /**
+     * Fetches a specific report by report_id strictly scoped to `$submissionId`.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function getReportById(int $submissionId, int $reportId): ?array
+    {
+        $this->ensureTablesExist();
+
+        $row = DB::table(self::REPORTS_TABLE)
+            ->where('submission_id', $submissionId)
+            ->where('report_id', $reportId)
+            ->first();
+
+        if (!$row) {
+            return null;
+        }
+
+        $report = json_decode((string) $row->report_json, true);
+        if (!is_array($report)) {
+            return null;
+        }
+
+        $report['meta'] = array_merge($report['meta'] ?? [], [
+            'report_id' => (int) $row->report_id,
+            'context_id' => (int) $row->context_id,
+            'submission_id' => (int) $row->submission_id,
+            'submission_file_id' => (int) $row->submission_file_id,
+            'file_name' => (string) $row->file_name,
+            'file_checksum' => $row->file_checksum !== null ? (string) $row->file_checksum : null,
+            'checked_by_user_id' => $row->checked_by_user_id !== null ? (int) $row->checked_by_user_id : null,
+            'status' => (string) $row->status,
+            'created_at' => (string) ($row->created_at ?? ''),
+        ]);
+
+        return $report;
+    }
+
+    /**
+     * Finds the most recent prior completed report for a submission (preferring a different
+     * submission_file_id or an earlier report), for automatic revision tracking links.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function getPreviousReportForRevision(int $submissionId, int $currentSubmissionFileId, ?string $currentChecksum = null): ?array
+    {
+        $this->ensureTablesExist();
+
+        $diffFile = DB::table(self::REPORTS_TABLE)
+            ->where('submission_id', $submissionId)
+            ->where('status', 'completed')
+            ->where('submission_file_id', '!=', $currentSubmissionFileId)
+            ->orderByDesc('report_id')
+            ->first();
+
+        if ($diffFile) {
+            return $this->getReportById($submissionId, (int) $diffFile->report_id);
+        }
+
+        if ($currentChecksum !== null && $currentChecksum !== '') {
+            $diffHash = DB::table(self::REPORTS_TABLE)
+                ->where('submission_id', $submissionId)
+                ->where('status', 'completed')
+                ->where('file_checksum', '!=', $currentChecksum)
+                ->orderByDesc('report_id')
+                ->first();
+            if ($diffHash) {
+                return $this->getReportById($submissionId, (int) $diffHash->report_id);
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Aggregates journal-level analytics solely from real persisted reports and batch queues
+     * strictly isolated by `$contextId`.
+     *
+     * @param array<string, mixed> $activePolicy
+     * @return array<string, mixed>
+     */
+    public function getJournalAnalytics(int $contextId, int $limit = 500, array $activePolicy = []): array
+    {
+        $this->ensureTablesExist();
+
+        $rows = DB::table(self::REPORTS_TABLE)
+            ->select(['report_id', 'submission_id', 'submission_file_id', 'file_name', 'file_checksum', 'summary_json', 'created_at'])
+            ->where('context_id', $contextId)
+            ->where('status', 'completed')
+            ->orderByDesc('report_id')
+            ->limit($limit)
+            ->get();
+
+        $stored = [];
+        foreach ($rows as $row) {
+            $sum = json_decode((string) ($row->summary_json ?? '{}'), true);
+            $stored[] = [
+                'report_id' => (int) $row->report_id,
+                'submission_id' => (int) $row->submission_id,
+                'submission_file_id' => (int) $row->submission_file_id,
+                'file_name' => (string) $row->file_name,
+                'file_checksum' => $row->file_checksum !== null ? (string) $row->file_checksum : null,
+                'summary' => is_array($sum) ? $sum : [],
+                'created_at' => (string) ($row->created_at ?? ''),
+            ];
+        }
+
+        $batches = (new BatchJobRepository())->getBatchesByContext($contextId, 100);
+        return (new DashboardAnalyticsService())->computeJournalAnalytics($contextId, $stored, $batches, $activePolicy);
     }
 
     /**

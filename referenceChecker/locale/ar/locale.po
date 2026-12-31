@@ -146,3 +146,245 @@ msgstr "الحد الأدنى لنسبة المصادر الحديثة (آخر 5
 
 msgid "plugins.generic.referenceChecker.settings.maxSelfCitationPct"
 msgstr "الحد الأقصى لنسبة الاستشهاد الذاتي قبل التنبيه (%)"
+
+msgid "plugins.generic.referenceChecker.settings.localLlmUrl"
+msgstr "رابط نموذج لغوي محلي مفتوح المصدر (اختياري)"
+
+msgid "plugins.generic.referenceChecker.settings.localLlmUrlDescription"
+msgstr "اتركه فارغاً للاكتفاء بالمعالجة اللغوية الخفيفة المدمجة، أو أدخل رابط خادم محلي مثل Ollama (http://localhost:11434) لتقييم السياقات الغامضة دون أي مفاتيح API مدفوعة."
+
+msgid "plugins.generic.referenceChecker.settings.localLlmModel"
+msgstr "اسم النموذج المحلي (اختياري)"
+
+msgid "plugins.generic.referenceChecker.settings.enableStatisticalAudit"
+msgstr "تفعيل مدقق التقارير الإحصائية والاتساق الرقمي"
+
+msgid "plugins.generic.referenceChecker.settings.statisticalDiscipline"
+msgstr "تخصص قواعد التدقيق الإحصائي"
+
+msgid "plugins.generic.referenceChecker.settings.statisticalDisciplineDescription"
+msgstr "اختر مستوى صرامة القواعد الإحصائية (الكشف التلقائي يتكيف مع الأبحاث الطبية أو التربوية/APA أو الهندسية أو الإنسانية)."
+
+msgid "plugins.generic.referenceChecker.settings.discipline.auto"
+msgstr "كشف تلقائي من نص المخطوطة"
+
+msgid "plugins.generic.referenceChecker.settings.discipline.general_empirical"
+msgstr "البحث التجريبي والكمي العام"
+
+msgid "plugins.generic.referenceChecker.settings.discipline.medicine_clinical"
+msgstr "العلوم الطبية والصحية والسريرية"
+
+msgid "plugins.generic.referenceChecker.settings.discipline.social_education"
+msgstr "العلوم الاجتماعية والتربوية (APA)"
+
+msgid "plugins.generic.referenceChecker.settings.discipline.engineering_cs"
+msgstr "الهندسة وعلوم الحاسوب"
+
+msgid "plugins.generic.referenceChecker.settings.discipline.humanities_qualitative"
+msgstr "العلوم الإنسانية والدراسات النوعية"
+
+msgid "plugins.generic.referenceChecker.settings.ethicsTitle"
+msgstr "مدقق أخلاقيات البحث والامتثال لسياسات النشر"
+
+msgid "plugins.generic.referenceChecker.settings.enableEthicsAudit"
+msgstr "تفعيل مدقق أخلاقيات البحث والامتثال لسياسات النشر"
+
+msgid "plugins.generic.referenceChecker.settings.ethicsJournalPolicy"
+msgstr "سياسة الامتثال المعتمدة في المجلة"
+
+msgid "plugins.generic.referenceChecker.settings.ethicsJournalPolicyDescription"
+msgstr "اختر سياسة المجلة لتحديد الإفصاحات الإلزامية؛ الفحص يرصد النواقص والتعارضات للتحقق التحريري دون إصدار أحكام أخلاقية."
+
+msgid "plugins.generic.referenceChecker.settings.ethicsDiscipline"
+msgstr "التخصص البحثي لقواعد الأخلاقيات"
+
+msgid "plugins.generic.referenceChecker.settings.ethicsCustomMandatory"
+msgstr "إفصاحات إلزامية إضافية خاصة بالمجلة (اختياري)"
+
+msgid "plugins.generic.referenceChecker.settings.ethicsCustomMandatoryDescription"
+msgstr "مفاتيح الإفصاحات الإلزامية مفصولة بفواصل مثل: data_availability,author_contributions,ethics_approval"
+
+msgid "plugins.generic.referenceChecker.settings.discipline.animal_preclinical"
+msgstr "الأبحاث قبل السريرية والتجارب الحيوانية"
+
+msgid "plugins.generic.referenceChecker.settings.ethicsPolicy.standard_icmje"
+msgstr "سياسة ICMJE / COPE القياسية"
+
+msgid "plugins.generic.referenceChecker.settings.ethicsPolicy.strict_biomedical"
+msgstr "السياسة الطبية الصارمة وإرشادات التبليغ"
+
+msgid "plugins.generic.referenceChecker.settings.ethicsPolicy.open_science"
+msgstr "سياسة العلم المفتوح وإتاحة البيانات"
+
+msgid "plugins.generic.referenceChecker.settings.ethicsPolicy.humanities_minimal"
+msgstr "سياسة العلوم الإنسانية والدراسات النظرية"
+
+msgid "plugins.generic.referenceChecker.settings.imageTitle"
+msgstr "مدقق سلامة الصور العلمية والأشكال"
+
+msgid "plugins.generic.referenceChecker.settings.enableImageAudit"
+msgstr "تفعيل الفحص الجنائي الموضعي لتشابه وتكرار الصور العلمية"
+
+msgid "plugins.generic.referenceChecker.settings.imageSensitivity"
+msgstr "حساسية فحص الصور"
+
+msgid "plugins.generic.referenceChecker.settings.imageSensitivity.balanced"
+msgstr "متوازنة (موصى به)"
+
+msgid "plugins.generic.referenceChecker.settings.imageSensitivity.strict"
+msgstr "مرتفعة (إظهار التشابهات الحدية)"
+
+msgid "plugins.generic.referenceChecker.settings.imageSensitivity.conservative"
+msgstr "متحفظة (تطابقات عالية الثقة فقط)"
+
+msgid "plugins.generic.referenceChecker.settings.enableAbstractAudit"
+msgstr "تفعيل مدقق اتساق المستخلص مع متن البحث الكامل"
+
+msgid "plugins.generic.referenceChecker.settings.enableStructureAudit"
+msgstr "تفعيل مدقق بنية المخطوطة واكتمال الأقسام"
+
+msgid "plugins.generic.referenceChecker.settings.structureDiscipline"
+msgstr "التخصص العلمي لبنية المخطوطة"
+
+msgid "plugins.generic.referenceChecker.settings.structureTemplate"
+msgstr "قالب المجلة المعتمد للأقسام"
+
+msgid "plugins.generic.referenceChecker.settings.structureCustomSections"
+msgstr "أقسام إلزامية مخصصة للمجلة (اختياري)"
+
+msgid "plugins.generic.referenceChecker.settings.structureDisc.medical_sciences"
+msgstr "العلوم الطبية والسريرية (IMRaD)"
+
+msgid "plugins.generic.referenceChecker.settings.structureDisc.engineering"
+msgstr "العلوم الهندسية"
+
+msgid "plugins.generic.referenceChecker.settings.structureDisc.computer_science"
+msgstr "علوم الحاسوب"
+
+msgid "plugins.generic.referenceChecker.settings.structureDisc.natural_sciences"
+msgstr "العلوم الطبيعية (IMRaD)"
+
+msgid "plugins.generic.referenceChecker.settings.structureDisc.humanities"
+msgstr "العلوم الإنسانية (هيكل موضوعي)"
+
+msgid "plugins.generic.referenceChecker.settings.structureDisc.social_sciences"
+msgstr "العلوم الاجتماعية"
+
+msgid "plugins.generic.referenceChecker.settings.structureTpl.auto_by_discipline"
+msgstr "تلقائي حسب التخصص"
+
+msgid "plugins.generic.referenceChecker.settings.structureTpl.imrad_standard"
+msgstr "قالب IMRaD القياسي"
+
+msgid "plugins.generic.referenceChecker.settings.structureTpl.ieee_cs_engineering"
+msgstr "قالب الهندسة وعلوم الحاسوب (IEEE)"
+
+msgid "plugins.generic.referenceChecker.settings.structureTpl.apa_social_science"
+msgstr "قالب العلوم الاجتماعية (APA)"
+
+msgid "plugins.generic.referenceChecker.settings.structureTpl.humanities_monograph"
+msgstr "قالب العلوم الإنسانية الموضوعي"
+
+msgid "plugins.generic.referenceChecker.settings.enableTextReuseAudit"
+msgstr "تفعيل مدقق إعادة استخدام النص والتشابه الداخلي (فحص التكرار الداخلي وليس الانتحال)"
+
+msgid "plugins.generic.referenceChecker.settings.enableAnomalyDetector"
+msgstr "تفعيل كشف الشذوذ الببليوغرافي وأنماط الاستشهاد التحريرية"
+
+msgid "plugins.generic.referenceChecker.settings.anomalyMaxAuthorPct"
+msgstr "الحد الأقصى لتركيز الاستشهاد على مؤلف واحد (%)"
+
+msgid "plugins.generic.referenceChecker.settings.anomalyMaxJournalPct"
+msgstr "الحد الأقصى لتركيز الاستشهاد على مجلة واحدة (%)"
+
+msgid "plugins.generic.referenceChecker.settings.anomalyMaxJournalSelfPct"
+msgstr "الحد الأقصى للاستشهاد الذاتي للمجلة المستهدفة (%)"
+
+msgid "plugins.generic.referenceChecker.settings.anomalyMaxInstitutionPct"
+msgstr "الحد الأقصى للتركيز المؤسسي في المراجع (%)"
+
+
+msgid "plugins.generic.referenceChecker.settings.policyEngineTitle"
+msgstr "محرك السياسات التحريرية للمجلة (معزول لكل مجلة ومؤرخ بالإصدارات)"
+
+msgid "plugins.generic.referenceChecker.settings.policyActiveVersion"
+msgstr "الإصدار النشط وبصمة التحقق"
+
+msgid "plugins.generic.referenceChecker.settings.policyTemplate"
+msgstr "قالب السياسة التحريرية القابل لإعادة الاستخدام"
+
+msgid "plugins.generic.referenceChecker.settings.policyTemplateDescription"
+msgstr "قالب أساسي معزول تماماً لسياق هذه المجلة. أي تعديل أدناه يحفظ إصداراً جديداً موثقاً في سجل التدقيق."
+
+msgid "plugins.generic.referenceChecker.settings.policyName"
+msgstr "اسم سياسة المجلة"
+
+msgid "plugins.generic.referenceChecker.settings.policyRefMin"
+msgstr "الحد الأدنى للمراجع"
+
+msgid "plugins.generic.referenceChecker.settings.policyRefMax"
+msgstr "الحد الأقصى للمراجع"
+
+msgid "plugins.generic.referenceChecker.settings.policyRefSeverity"
+msgstr "مستوى إلزام عدد المراجع"
+
+msgid "plugins.generic.referenceChecker.settings.policySeverity.blocking"
+msgstr "مانع للتمرير (Blocking)"
+
+msgid "plugins.generic.referenceChecker.settings.policySeverity.warning"
+msgstr "تحذير (يتطلب مراجعة تحريرية)"
+
+msgid "plugins.generic.referenceChecker.settings.policySeverity.recommendation"
+msgstr "توصية إرشادية"
+
+msgid "plugins.generic.referenceChecker.settings.policyAllowedStyles"
+msgstr "أنماط التوثيق المسموحة (numbered,author_year,footnotes)"
+
+msgid "plugins.generic.referenceChecker.settings.policyAbsMinWords"
+msgstr "الحد الأدنى لكلمات المستخلص"
+
+msgid "plugins.generic.referenceChecker.settings.policyAbsMaxWords"
+msgstr "الحد الأقصى لكلمات المستخلص"
+
+msgid "plugins.generic.referenceChecker.settings.policyAbsRequireStructured"
+msgstr "إلزام استخدام المستخلص المهيكل بعناوين فرعية"
+
+msgid "plugins.generic.referenceChecker.settings.policyKeywordMin"
+msgstr "الحد الأدنى للكلمات المفتاحية"
+
+msgid "plugins.generic.referenceChecker.settings.policyKeywordMax"
+msgstr "الحد الأقصى للكلمات المفتاحية"
+
+msgid "plugins.generic.referenceChecker.settings.policyBodyMinWords"
+msgstr "الحد الأدنى لكلمات متن البحث"
+
+msgid "plugins.generic.referenceChecker.settings.policyBodyMaxWords"
+msgstr "الحد الأقصى لكلمات متن البحث"
+
+msgid "plugins.generic.referenceChecker.settings.policyMaxTables"
+msgstr "الحد الأقصى للجداول"
+
+msgid "plugins.generic.referenceChecker.settings.policyMaxFigures"
+msgstr "الحد الأقصى للأشكال والصور"
+
+msgid "plugins.generic.referenceChecker.settings.policyRequiredGuidelines"
+msgstr "إرشادات التقارير المطلوبة (CONSORT, PRISMA, STROBE, CARE, ARRIVE)"
+
+msgid "plugins.generic.referenceChecker.settings.policyOverridesJson"
+msgstr "إعدادات القواعد وتفعيلها ومستوياتها (JSON)"
+
+msgid "plugins.generic.referenceChecker.settings.policyOverridesJsonDescription"
+msgstr "لتفعيل أو تعطيل كل قاعدة، وضبط مستوى الخطورة (blocking/warning/recommendation)، وتخصيص قواعد التخصص."
+
+msgid "plugins.generic.referenceChecker.settings.policyChangeNote"
+msgstr "ملاحظة التغيير في سجل إصدارات السياسة"
+
+
+msgid "plugins.generic.referenceChecker.settings.batchMaxConcurrency"
+msgstr "الحد الأقصى للعمليات المتزامنة في الفحص الدفعي (1-8)"
+
+msgid "plugins.generic.referenceChecker.settings.batchMaxRetries"
+msgstr "الحد الأقصى لإعادة المحاولة التلقائية للمهام (0-5)"
+
+msgid "plugins.generic.referenceChecker.settings.batchRetryBackoffSeconds"
+msgstr "مهلة الانتظار الأساسية قبل إعادة المحاولة (بالثواني)"
