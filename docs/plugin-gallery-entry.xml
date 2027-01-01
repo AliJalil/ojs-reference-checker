@@ -4,12 +4,12 @@
 		<homepage>https://github.com/AliJalil/ojs-reference-checker</homepage>
 		<summary locale="en">Verifies references against 10 free academic databases, checks in-text &amp; footnote citations, audits table/figure/equation cross-references, and computes editorial integrity forensics.</summary>
 		<summary locale="ar">يتحقق من صحة المصادر عبر 10 قواعد بيانات أكاديمية مجانية، ويفحص الاستشهادات في المتن والحواشي، والإشارة إلى الجداول والأشكال والمعادلات، ومؤشرات النزاهة التحريرية.</summary>
-		<description locale="en"><![CDATA[<p>Free bilingual (Arabic/English) editorial verification plugin for OJS 3.5 requiring no paid AI API keys. Supports Word (.docx/.doc/.rtf), PDF (with optional Tesseract OCR and GROBID), LaTeX (.tex), and BibTeX (.bib).</p><ul><li>Verifies references via Crossref, DOI.org, OpenAlex, DataCite, Europe PMC, DOAJ, Open Library, Google Books, DBLP, arXiv, OpenAIRE, Semantic Scholar, and OJS/Highwire HTML meta tags.</li><li>Detects fake/hijacked DOIs, retracted papers, correction notices, broken external URLs, uncited references, and orphan citations.</li><li>Selectable in-text cross-reference auditor for Tables, Figures, Images, Equations, Appendices, and Algorithms.</li><li>Editorial forensics: 5-year/10-year recency, author self-citation rate, citation stacking, and style consistency.</li></ul>]]></description>
+		<description locale="en"><![CDATA[<p>Free bilingual (Arabic/English) editorial verification &amp; manuscript auditing plugin for OJS 3.5 requiring no paid AI API keys. Supports Word (.docx/.doc/.rtf), PDF (with optional Tesseract OCR and GROBID), LaTeX (.tex), and BibTeX (.bib).</p><ul><li>Verifies references across 10+ open academic databases (Crossref, DOI.org, OpenAlex, DataCite, Europe PMC, DOAJ, Open Library, Google Books, DBLP, arXiv, OpenAIRE, Semantic Scholar) with field-level comparison, retraction/correction notices, and approval-gated suggestions.</li><li>Audits citation context relevance, scientific elements (tables, figures, equations, appendices), statistical reporting, research ethics &amp; reporting guidelines (PRISMA, CONSORT, STROBE, CARE, ARRIVE), image integrity, abstract-vs-manuscript consistency, structure, and internal text reuse.</li><li>Includes a multi-journal Editorial Policy Engine, extensible Auditor SDK, revision comparison, batch audit queue, editorial dashboard analytics, and an Author Feedback Assistant (never auto-sent).</li></ul>]]></description>
 		<maintainer>
 			<name>Ali Jalil</name>
 			<email>ali.abdulzahraa@gmail.com</email>
 		</maintainer>
-		<release date="2026-12-30" version="1.2.0.0" md5="ef34900e06d3be4a86917af66b882b26">
+		<release date="2027-01-01" version="1.2.0.0" md5="0a416266ca10d3bf188846aa8eddf9ac">
 			<package>https://github.com/AliJalil/ojs-reference-checker/releases/download/v1.2.0.0/referenceChecker.tar.gz</package>
 			<compatibility application="ojs2">
 				<version>3.5.0.0</version>
@@ -21,6 +21,6 @@
 				<version>3.5.0.6</version>
 				<version>3.5.0.7</version>
 			</compatibility>
-			<description>v1.2.0.0: 10 academic databases, URL/OJS meta check, selectable in-text cross-reference auditor (tables, figures, images, equations, appendices, algorithms), LaTeX/BibTeX, Zotero/Mendeley/Word sources enrichment, and editorial forensics.</description>
+			<description>v1.2.0.0: Full OJS 3.5 editorial audit suite with 10+ academic databases, citation context intelligence, statistical/ethics/image/structure/abstract/text-reuse auditors, multi-journal policy engine, batch queue, revision tracking, author feedback assistant, and security hardening.</description>
 		</release>
 	</plugin>

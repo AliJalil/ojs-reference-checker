@@ -3559,6 +3559,52 @@ assertTrue(
     'demo/index.php renders complete interactive JavaScript without fatal PHP errors when displaying a full report'
 );
 
+echo "\n=== 46. Automatic Header Author Extraction (EN & AR) & Self-Citation Fallback ===\n";
+
+$docExtractor = new DocumentExtractor();
+$enHeaderAuthors = $docExtractor->extractHeaderAuthors([
+    ['text' => 'Deep Learning Approaches in Clinical Biomedical Imaging', 'style' => 'Title', 'is_heading' => true, 'in_table' => false],
+    ['text' => 'Dr. Ahmed Al-Mansoor¹, Prof. Sara Khalid²*', 'style' => 'Normal', 'is_heading' => false, 'in_table' => false],
+    ['text' => '¹Department of Computer Science, Cairo University, Egypt', 'style' => 'Normal', 'is_heading' => false, 'in_table' => false],
+    ['text' => 'Abstract', 'style' => 'Heading1', 'is_heading' => true, 'in_table' => false],
+]);
+$arHeaderAuthors = $docExtractor->extractHeaderAuthors([
+    ['text' => 'أثر التحول الرقمي في جودة التعليم العالي', 'style' => 'Heading1', 'is_heading' => true, 'in_table' => false],
+    ['text' => 'الباحثون: د. محمد العلي، أ.د. فاطمة الزهراني', 'style' => 'Normal', 'is_heading' => false, 'in_table' => false],
+    ['text' => 'جامعة الملك سعود - الرياض', 'style' => 'Normal', 'is_heading' => false, 'in_table' => false],
+    ['text' => 'المستخلص', 'style' => 'Heading1', 'is_heading' => true, 'in_table' => false],
+]);
+$blindAuthors = $docExtractor->extractHeaderAuthors([
+    ['text' => 'Anonymous Peer Review Evaluation of Clinical Biomarkers', 'style' => 'Title', 'is_heading' => true, 'in_table' => false],
+    ['text' => 'Abstract', 'style' => 'Heading1', 'is_heading' => true, 'in_table' => false],
+]);
+assertTrue(
+    $enHeaderAuthors === ['Ahmed Al-Mansoor', 'Sara Khalid']
+    && $arHeaderAuthors === ['محمد العلي', 'فاطمة الزهراني']
+    && $blindAuthors === [],
+    'DocumentExtractor::extractHeaderAuthors extracts EN & AR authors while skipping titles, affiliations, and blind manuscripts'
+);
+
+$tmpHeaderAuthorTxt = sys_get_temp_dir() . '/header_author_pipe_' . uniqid('', true) . '.txt';
+file_put_contents($tmpHeaderAuthorTxt, implode("\n", [
+    'Authors: Karam Nabil, Laila Hassan',
+    'Department of Clinical Medicine, University Hospital',
+    'Abstract',
+    'Clinical outcomes were compared with prior work [1].',
+    'References',
+    '[1] Karam, N., & Hassan, L. (2023). Baseline Clinical Outcomes. Medical Review, 10-20. https://doi.org/10.1000/ha1',
+]));
+$haPipe = new ReferenceAuditPipeline(null, null, null, new AcademicVerifier(['enable_url_check' => false], null, null, $mockTransport));
+$haReport = $haPipe->run($tmpHeaderAuthorTxt, 'header_authors.txt', ['enable_ocr' => false]);
+@unlink($tmpHeaderAuthorTxt);
+assertTrue(
+    ($haReport['meta']['submission_authors_source'] ?? '') === 'document_header'
+    && in_array('Karam Nabil', $haReport['meta']['submission_authors_detected'] ?? [], true)
+    && !empty($haReport['forensics']['self_citation']['submission_authors_provided'])
+    && ($haReport['forensics']['self_citation']['self_citation_count'] ?? 0) === 1,
+    'ReferenceAuditPipeline auto-populates submission_authors from document header for self-citation detection when not manually supplied'
+);
+
 echo "\n====================================\n";
 echo "RESULT: {$passed} passed, {$failed} failed\n";
 exit($failed > 0 ? 1 : 0);

@@ -64,60 +64,55 @@ class DocumentExtractor
         $ext = strtolower(ltrim($originalExtension ?? pathinfo($filePath, PATHINFO_EXTENSION), '.'));
 
         if ($ext === 'docx' || $this->looksLikeDocx($filePath)) {
-            return $this->extractDocx($filePath);
-        }
-
-        if ($ext === 'pdf' || $this->looksLikePdf($filePath)) {
+            $result = $this->extractDocx($filePath);
+        } elseif ($ext === 'pdf' || $this->looksLikePdf($filePath)) {
             $enableOcr = array_key_exists('enable_ocr', $options) ? (bool) $options['enable_ocr'] : true;
-            return $this->extractPdf($filePath, $enableOcr);
+            $result = $this->extractPdf($filePath, $enableOcr);
+        } elseif ($ext === 'bib') {
+            $result = $this->extractBibtex($filePath);
+        } elseif ($ext === 'tex' || $ext === 'latex') {
+            $result = $this->extractLatex($filePath);
+        } elseif ($ext === 'rtf') {
+            $result = $this->extractRtf($filePath);
+        } elseif ($ext === 'doc') {
+            $result = $this->extractLegacyDoc($filePath);
+        } else {
+            // Plain text fallback for .txt / .md fixtures
+            $text = @file_get_contents($filePath);
+            if (is_string($text) && $text !== '') {
+                $text = TextNormalizer::normalizeArabicPresentationForms($text);
+                $result = [
+                    'paragraphs' => $this->splitTextIntoParagraphs($text),
+                    'tables' => [],
+                    'charts' => [],
+                    'media_signatures' => [],
+                    'footnotes' => [],
+                    'embedded_citations' => [],
+                    'structural_counts' => $this->emptyStructuralCounts(),
+                    'raw_text' => $text,
+                    'format' => $ext !== '' ? $ext : 'txt',
+                    'warnings' => [],
+                ];
+            } else {
+                $result = [
+                    'paragraphs' => [],
+                    'tables' => [],
+                    'charts' => [],
+                    'media_signatures' => [],
+                    'footnotes' => [],
+                    'embedded_citations' => [],
+                    'structural_counts' => $this->emptyStructuralCounts(),
+                    'raw_text' => '',
+                    'format' => $ext !== '' ? $ext : 'unknown',
+                    'warnings' => ['Unsupported or unreadable file format. Please upload a .docx or .pdf manuscript.'],
+                ];
+            }
         }
 
-        if ($ext === 'bib') {
-            return $this->extractBibtex($filePath);
+        if (!isset($result['header_authors'])) {
+            $result['header_authors'] = $this->extractHeaderAuthors(is_array($result['paragraphs'] ?? null) ? $result['paragraphs'] : []);
         }
-
-        if ($ext === 'tex' || $ext === 'latex') {
-            return $this->extractLatex($filePath);
-        }
-
-        if ($ext === 'rtf') {
-            return $this->extractRtf($filePath);
-        }
-
-        if ($ext === 'doc') {
-            return $this->extractLegacyDoc($filePath);
-        }
-
-        // Plain text fallback for .txt / .md fixtures
-        $text = @file_get_contents($filePath);
-        if (is_string($text) && $text !== '') {
-            $text = TextNormalizer::normalizeArabicPresentationForms($text);
-            return [
-                'paragraphs' => $this->splitTextIntoParagraphs($text),
-                'tables' => [],
-                'charts' => [],
-                'media_signatures' => [],
-                'footnotes' => [],
-                'embedded_citations' => [],
-                'structural_counts' => $this->emptyStructuralCounts(),
-                'raw_text' => $text,
-                'format' => $ext !== '' ? $ext : 'txt',
-                'warnings' => [],
-            ];
-        }
-
-        return [
-            'paragraphs' => [],
-            'tables' => [],
-            'charts' => [],
-            'media_signatures' => [],
-            'footnotes' => [],
-            'embedded_citations' => [],
-            'structural_counts' => $this->emptyStructuralCounts(),
-            'raw_text' => '',
-            'format' => $ext !== '' ? $ext : 'unknown',
-            'warnings' => ['Unsupported or unreadable file format. Please upload a .docx or .pdf manuscript.'],
-        ];
+        return $result;
     }
 
     /**
@@ -1892,5 +1887,97 @@ class DocumentExtractor
         }
 
         return $paragraphs;
+    }
+
+    /**
+     * Performs preliminary automatic extraction of manuscript author names from header
+     * paragraphs preceding Abstract/Introduction (supporting Arabic & English formats).
+     *
+     * @param array<int, array<string, mixed>> $paragraphs
+     * @return string[]
+     */
+    public function extractHeaderAuthors(array $paragraphs): array
+    {
+        if ($paragraphs === []) {
+            return [];
+        }
+
+        $stopPattern = '/^(?:abstract|summary|keywords?|introduction|background|المستخلص|ملخص(?:\s+البحث|\s+الدراسة)?|الكلمات\s+المفتاحية|المقدمة)\b/iu';
+        $prefixPattern = '/^(?:authors?|by|prepared\s+by|تأليف|إعداد|بقلم|المؤلف(?:ون)?|الباحث(?:ون)?)\s*[:：]\s*/iu';
+        $affiliationPattern = '/\b(?:university|department|faculty|institute|college|hospital|center|centre|ministry|school|laboratory|lab|journal|volume|issue|received|accepted|published|copyright|doi|issn|e-mail|email|corresponding)\b|(?:جامعة|كلية|قسم|معهد|مركز|وزارة|مستشفى|مختبر|مجلة|المجلد|العدد|تاريخ\s+الاستلام|تاريخ\s+القبول|البريد\s+الإلكتروني)/iu';
+        $honorificPattern = '/^(?:(?:assoc\.?|asst\.?)\s+prof\.?|prof\.?|dr\.?|mr\.?|ms\.?|mrs\.?|eng\.?|أ\.د\.|أ\.م\.د\.|د\.|أ\.|م\.|الأستاذ\s+الدكتور|الأستاذة\s+الدكتورة|الأستاذ|الدكتور|الدكتورة|الباحث|الباحثة)\s*/iu';
+
+        $authors = [];
+        $limit = min(14, count($paragraphs));
+
+        for ($i = 0; $i < $limit; $i++) {
+            $p = $paragraphs[$i];
+            if (!empty($p['in_table'])) {
+                continue;
+            }
+            $raw = trim((string) ($p['text'] ?? ''));
+            if ($raw === '') {
+                continue;
+            }
+            if (preg_match($stopPattern, $raw)) {
+                break;
+            }
+
+            $hasExplicitPrefix = (bool) preg_match($prefixPattern, $raw);
+            $hasHonorific = (bool) preg_match('/(?:^|\s|,|،)(?:prof\.|dr\.|أ\.د\.|د\.|الدكتور|الدكتورة)/iu', $raw);
+
+            // Skip likely manuscript title on first heading/paragraph unless explicitly marked as author line
+            if ($i === 0 && !$hasExplicitPrefix && !$hasHonorific) {
+                $style = strtolower((string) ($p['style'] ?? ''));
+                $wordCnt = count(preg_split('/\s+/u', $raw, -1, PREG_SPLIT_NO_EMPTY) ?: []);
+                if (!empty($p['is_heading']) || str_contains($style, 'title') || ($wordCnt >= 6 && !preg_match('/[,،;؛]/u', $raw))) {
+                    continue;
+                }
+            }
+
+            if (!$hasExplicitPrefix && preg_match($affiliationPattern, $raw)) {
+                continue;
+            }
+
+            $clean = $hasExplicitPrefix ? (string) preg_replace($prefixPattern, '', $raw) : $raw;
+            $clean = (string) preg_replace('/https?:\/\/\S+|\S+@\S+/iu', ' ', $clean);
+            $clean = (string) preg_replace('/[\x{00B9}\x{00B2}\x{00B3}\x{2070}-\x{2079}*†‡§]+/u', '', $clean);
+            $clean = (string) preg_replace('/[\(\[]\s*\d+(?:\s*,\s*\d+)*\s*[\)\]]/u', '', $clean);
+            $clean = trim($clean);
+            if ($clean === '' || mb_strlen($clean, 'UTF-8') > 220) {
+                continue;
+            }
+
+            $parts = preg_split('/\s*(?:,|،|;|؛|\band\b|\s+&\s+|\s+و\s+)\s*/iu', $clean) ?: [];
+            foreach ($parts as $part) {
+                $cand = (string) preg_replace($honorificPattern, '', trim($part));
+                $cand = (string) preg_replace('/\s*\d+\s*$/', '', $cand);
+                $cand = trim($cand, " \t\n\r\0\x0B.,:;،؛-*•");
+                if ($cand === '' || preg_match('/\d/', $cand) || preg_match($affiliationPattern, $cand)) {
+                    continue;
+                }
+                $len = mb_strlen($cand, 'UTF-8');
+                if ($len < 4 || $len > 60) {
+                    continue;
+                }
+                $words = preg_split('/\s+/u', $cand, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+                $wc = count($words);
+                if ($wc < 2 || $wc > 5) {
+                    continue;
+                }
+                $allValidWords = true;
+                foreach ($words as $w) {
+                    if (!preg_match('/^[\p{Arabic}\p{Latin}\'’\-\.]{1,30}$/u', $w)) {
+                        $allValidWords = false;
+                        break;
+                    }
+                }
+                if ($allValidWords) {
+                    $authors[] = $cand;
+                }
+            }
+        }
+
+        return array_values(array_unique(array_slice($authors, 0, 15)));
     }
 }

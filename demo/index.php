@@ -425,7 +425,7 @@ $elementIssueLabel = static function (string $code, string $detail = '') use ($i
             <option value="ar" <?= $isAr ? 'selected' : '' ?>>العربية (RTL)</option>
             <option value="en" <?= !$isAr ? 'selected' : '' ?>>English (LTR)</option>
           </select>
-          <input type="text" name="submission_authors" class="rc-search" placeholder="<?= $isAr ? 'مؤلفو البحث (اختياري لفحص الاستشهاد الذاتي)' : 'Submission authors (optional for self-citation)' ?>" value="<?= $esc((string) ($_POST['submission_authors'] ?? '')) ?>">
+          <input type="text" name="submission_authors" class="rc-search" placeholder="<?= $isAr ? 'مؤلفو البحث (يُستخرج آلياً من الترويسة عند تركه فارغاً)' : 'Submission authors (auto-extracted from header if empty)' ?>" value="<?= $esc((string) ($_POST['submission_authors'] ?? '')) ?>">
           <input type="text" name="target_journal_name" class="rc-search" style="max-width:220px" placeholder="<?= $isAr ? 'اسم المجلة المستهدفة (اختياري)' : 'Target Journal Name (optional)' ?>" value="<?= $esc((string) ($_POST['target_journal_name'] ?? '')) ?>">
           <button type="submit" class="rc-pkp-btn rc-pkp-btn--primary"><?= $isAr ? 'فحص المصادر الآن' : 'Run Reference Check' ?></button>
         </div>

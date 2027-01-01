@@ -127,6 +127,12 @@ class ReferenceAuditPipeline
         ]);
         $warnings = $extracted['warnings'];
 
+        $authorsSource = !empty($options['submission_authors']) ? 'provided' : 'none';
+        if ($authorsSource === 'none' && !empty($extracted['header_authors']) && is_array($extracted['header_authors'])) {
+            $options['submission_authors'] = $extracted['header_authors'];
+            $authorsSource = 'document_header';
+        }
+
         $metadataPool = is_array($extracted['embedded_citations'] ?? null) ? $extracted['embedded_citations'] : [];
         $grobidUrl = trim((string) ($options['grobid_url'] ?? ''));
         if ($grobidUrl !== '' && $extracted['format'] === 'pdf') {
@@ -258,6 +264,8 @@ class ReferenceAuditPipeline
                 'body_paragraphs_count' => count($parsed['body_paragraphs']),
                 'body_word_count' => $auditContext->bodyWordCount,
                 'embedded_citations_count' => count($metadataPool),
+                'submission_authors_detected' => is_array($options['submission_authors'] ?? null) ? array_values($options['submission_authors']) : [],
+                'submission_authors_source' => $authorsSource,
                 'sdk_version' => AuditorSdk::SDK_VERSION,
                 'auto_modification_performed' => false,
                 'generated_at' => gmdate('Y-m-d\TH:i:s\Z'),
